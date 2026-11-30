@@ -28,8 +28,8 @@ export default defineNuxtConfig({
  runtimeConfig:{
   supabaseUrl:'',supabaseSecretKey:'',
   public:{
-   siteUrl:'https://roadready-auto.pages.dev', // update when the custom domain is attached
-   storeDomain:'',whatsapp:'8618758480610',email:'atingauto2026@gmail.com',phone:'+8618758480610',gtmId:'',
+   siteUrl:'https://vaktraparts.com',
+   storeDomain:'vaktraparts.com',whatsapp:'8618758480610',email:'sales@vaktraparts.com',phone:'+8618758480610',gtmId:'',
    company:{ // legal identity — shown on About, Imprint, footer and structured data
     legalName:'Wenzhou Hongzhen Auto Parts Co., Ltd.',
     addressLine:"Bashui Industrial Zone, Tangxia Town, Rui'an, Wenzhou, Zhejiang, P.R. China",
