@@ -135,7 +135,7 @@ export async function sendAdminMagicLink(event: H3Event) {
   }
   const origin = getRequestURL(event).origin
   const hostname = getRequestURL(event).hostname
-  if (hostname !== 'roadready-auto.pages.dev' && hostname !== 'localhost' && hostname !== '127.0.0.1') {
+  if (hostname !== 'roadready-auto.pages.dev' && hostname !== 'vaktraparts.com' && hostname !== 'www.vaktraparts.com' && hostname !== 'localhost' && hostname !== '127.0.0.1') {
     throw createError({ statusCode: 403, statusMessage: 'Unrecognized admin sign-in domain.' })
   }
   const { url, key } = authConfig(event)
