@@ -41,5 +41,5 @@ Legacy cart tables and API handlers remain in the database/codebase for backward
 3. Verify product/category pages, quote/contact submissions and responsive layouts on the deployed preview.
 4. Publish approved product records, images, fitment references and quote details.
 
-The Supabase database migration has already been applied to the linked project. A push to `main` triggers the GitHub Actions Cloudflare Pages deployment workflow; preview branches do not deploy to production.
+The Supabase database migration has already been applied to the linked project. A push to `main` triggers the GitHub Actions Cloudflare Pages deployment workflow; preview branches do not deploy to  production.
  
