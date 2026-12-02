@@ -115,6 +115,7 @@ useHead({
           <div class="catalogue-controls__filter">
             <span class="catalogue-controls__label">Filter by category</span>
             <a-select
+              id="catalogue-category"
               :value="activeCategory || undefined"
               :options="categoryOptions"
               placeholder="All categories"
