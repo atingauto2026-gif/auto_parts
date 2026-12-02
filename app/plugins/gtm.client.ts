@@ -40,4 +40,26 @@ export default defineNuxtPlugin(() => {
       page_location: window.location.origin + to.fullPath,
     })
   })
+
+  // Track clicks on any mailto: link (email_click) via a single delegated
+  // listener, so current and future email links are covered without per-link
+  // wiring. Fires on the capture phase so it runs even if a handler stops
+  // propagation. Skips modified clicks (open-in-new-tab / new-window), which
+  // do not open a mail client.
+  document.addEventListener(
+    'click',
+    (event) => {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      const target = event.target as Element | null
+      const anchor = target?.closest?.('a[href^="mailto:"]') as HTMLAnchorElement | null
+      if (!anchor) return
+      const href = anchor.getAttribute('href') || ''
+      trackEvent('email_click', {
+        email: href.replace(/^mailto:/i, '').split('?')[0],
+        page_path: window.location.pathname,
+        link_text: (anchor.textContent || '').trim(),
+      })
+    },
+    true,
+  )
 })

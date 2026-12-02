@@ -29,7 +29,7 @@ export default defineNuxtConfig({
   supabaseUrl:'',supabaseSecretKey:'',
   public:{
    siteUrl:'https://vaktraparts.com',
-   storeDomain:'vaktraparts.com',whatsapp:'8618758480610',email:'sales@vaktraparts.com',phone:'+8618758480610',gtmId:'',
+   storeDomain:'vaktraparts.com',whatsapp:'8618758480610',email:'sales@vaktraparts.com',phone:'+8618758480610',gtmId:'GTM-PCMWPZWL',
    company:{ // legal identity — shown on About, Imprint, footer and structured data
     legalName:'Wenzhou Hongzhen Auto Parts Co., Ltd.',
     addressLine:"Bashui Industrial Zone, Tangxia Town, Rui'an, Wenzhou, Zhejiang, P.R. China",
