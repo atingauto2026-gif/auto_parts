@@ -53,16 +53,16 @@ useHead({
     <section class="home-hero">
       <img
         class="home-hero__image"
-        src="/og/hero-components.jpg"
-        alt="Automotive sensors, switches and solenoid valves on a workbench"
+        src="/og/hero-sensors.webp"
+        alt="Automotive sensors and switches — coolant temperature, oil pressure, thermo switches and TPMS"
         fetchpriority="high"
       >
       <div class="home-hero__shade"></div>
       <div class="home-container home-hero__content">
-        <p class="home-kicker"><span></span>Precision automotive components</p>
-        <h1>Precision<br><em>in motion.</em></h1>
+        <p class="home-kicker"><span></span>Coolant temp · Oil pressure · Thermo switches · TPMS</p>
+        <h1>Automotive Sensors<br><em>&amp; Switches.</em></h1>
         <p class="home-hero__text">
-          Sensors, switches and control components built for dependable vehicle performance. Find the right part with support from our team.
+          Machined and tested in our own workshop since 1999. Search by OE number, get a quote, ship with confidence.
         </p>
         <form class="home-search" role="search" @submit.prevent="findParts">
           <label class="v-sr-only" for="part-search">Search auto parts and accessories</label>
@@ -179,14 +179,17 @@ useHead({
 }
 .home-announcement__dot { opacity: .7; }
 .home-hero {
-  position: relative; display: flex; align-items: center; min-height: min(690px, 76vw);
-  overflow: hidden; background: #10171c; color: #fff;
+  position: relative; display: flex; align-items: center; min-height: min(620px, 70vw);
+  overflow: hidden; color: #fff;
+  background: radial-gradient(1100px 600px at 78% 45%, #233849 0%, #17212a 55%, #10171c 100%);
 }
-.home-hero__image, .home-hero__shade { position: absolute; inset: 0; width: 100%; height: 100%; }
-.home-hero__image { object-fit: cover; object-position: center 54%; }
+.home-hero__image, .home-hero__shade { position: absolute; inset: 0; }
+.home-hero__image {
+  left: auto; right: 0; width: 78%; height: 100%;
+  object-fit: contain; object-position: right center; pointer-events: none;
+}
 .home-hero__shade {
-  background: linear-gradient(90deg, rgba(13,19,24,.94) 0%, rgba(13,19,24,.76) 39%, rgba(13,17,19,.08) 100%),
-    linear-gradient(0deg, rgba(13,17,19,.30), transparent 36%);
+  background: linear-gradient(90deg, #111a21 0%, rgba(17,26,33,.92) 30%, rgba(17,26,33,.25) 62%, transparent 100%);
 }
 .home-hero__content { position: relative; z-index: 1; padding-block: 92px 100px; }
 .home-kicker {
@@ -195,9 +198,9 @@ useHead({
 }
 .home-kicker > span { width: 24px; height: 2px; background: currentColor; }
 .home-hero h1 {
-  margin-top: 23px; max-width: 700px; font-family: var(--v-font-display);
-  font-size: clamp(4.1rem, 9.4vw, 8.3rem); font-weight: 800; line-height: .84;
-  letter-spacing: -.055em; text-transform: uppercase;
+  margin-top: 23px; max-width: 680px; font-family: var(--v-font-display);
+  font-size: clamp(2.9rem, 6.2vw, 5.6rem); font-weight: 800; line-height: .94;
+  letter-spacing: -.045em; text-transform: uppercase;
 }
 .home-hero h1 em, .home-callout h2 em { color: #e79a63; font-style: normal; }
 .home-hero__text { max-width: 440px; margin-top: 25px; color: rgba(255,255,255,.77); font-size: 16px; }
@@ -261,11 +264,11 @@ useHead({
 @media (max-width: 760px) {
   .home-container { width: min(100% - 36px, 600px); }
   .home-announcement { gap: 7px; font-size: 9px; letter-spacing: .08em; }
-  .home-hero { min-height: 650px; }
-  .home-hero__image { object-position: 58% center; }
-  .home-hero__shade { background: linear-gradient(90deg, rgba(13,17,19,.87), rgba(13,17,19,.28)), linear-gradient(0deg, rgba(13,17,19,.55), transparent 60%); }
+  .home-hero { min-height: 640px; }
+  .home-hero__image { width: 100%; object-position: 78% 88%; opacity: .85; }
+  .home-hero__shade { background: linear-gradient(180deg, rgba(17,26,33,.94) 0%, rgba(17,26,33,.82) 52%, rgba(17,26,33,.35) 100%); }
   .home-hero__content { padding-block: 75px 92px; }
-  .home-hero h1 { font-size: clamp(4rem, 17vw, 6rem); }
+  .home-hero h1 { font-size: clamp(2.3rem, 9vw, 3.6rem); line-height: .98; }
   .home-hero__text { max-width: 330px; font-size: 14px; }
   .home-search { margin-top: 24px; }
   .home-search input { padding-inline: 10px; font-size: 12px; }

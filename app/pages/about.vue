@@ -77,6 +77,52 @@ const principles = [
       </div>
     </section>
 
+    <section class="v-section about-factory">
+      <div class="v-container about-factory__inner">
+        <div class="about-factory__copy">
+          <span class="v-eyebrow">The factory behind VAKTRA</span>
+          <h2>Machining here <em>since 1999.</em></h2>
+          <p>
+            The same workshop floor has been turning out precision components for over 25 years —
+            first as an OEM supplier, today also under the VAKTRA name. Machines come and go, but
+            the old ones never leave: they earned their place.
+          </p>
+          <div class="about-factory__stats">
+            <div><strong>1999</strong><span>Founded</span></div>
+            <div><strong>25+</strong><span>Years machining</span></div>
+            <div><strong>1</strong><span>Workshop, no agents</span></div>
+          </div>
+        </div>
+        <figure class="about-factory__figure">
+          <img src="/factory/punch-press.webp" alt="Old press still working in our workshop" loading="lazy">
+          <figcaption><strong>Old mate still working in workshop</strong><span>老师傅还在车间里干活</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="about-craft">
+      <div class="v-container about-craft__inner">
+        <figure class="about-craft__figure">
+          <img src="/factory/soldering.webp" alt="Hand soldering a sensor joint" loading="lazy">
+          <figcaption>Soldered joint by soldered joint</figcaption>
+        </figure>
+        <div class="about-craft__copy">
+          <span class="v-eyebrow">Craftsmanship</span>
+          <h2>Hands finish<br><em>what machines start.</em></h2>
+          <p>
+            CNC machines cut to tolerance, but a sensor is only as good as the hands that close it.
+            Every joint is soldered, every lead dressed, every part looked at — the same way, by the
+            same benches, since the first order in 1999. Slow where it matters, fast where it counts.
+          </p>
+          <div class="about-craft__badges">
+            <div><strong>Hand-assembled</strong><span>手工组装</span></div>
+            <div><strong>Joint-inspected</strong><span>逐点检验</span></div>
+            <div><strong>25-year benches</strong><span>老工位</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section v-if="hasCompanyFacts" class="v-section about-facts" aria-label="Company information">
       <div class="v-container">
         <span class="v-eyebrow">Company facts</span>
@@ -131,6 +177,29 @@ const principles = [
 .about-page .pg-hero { padding-block: 84px 76px; }
 .about-page .pg-hero h1 { margin-top: 15px; font-size: clamp(3.2rem, 8vw, 6rem); line-height: .9; text-transform: uppercase; }
 .about-page .pg-hero p { max-width: 580px; margin-top: 20px; color: var(--v-ink-soft); font-size: 17px; }
+.about-factory { background: var(--v-bg-soft, #f7f6f3); }
+.about-factory__inner { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+.about-factory h2 { margin-top: 15px; font-size: clamp(2.2rem, 4vw, 3.6rem); line-height: .98; text-transform: uppercase; }
+.about-factory h2 em, .about-craft h2 em { color: var(--v-green); font-style: normal; }
+.about-factory__copy p { margin-top: 20px; max-width: 560px; color: var(--v-ink-soft); font-size: 15px; line-height: 1.75; }
+.about-factory__stats { display: flex; gap: 34px; flex-wrap: wrap; margin-top: 30px; }
+.about-factory__stats strong { display: block; color: var(--v-green); font-family: var(--v-font-display); font-size: 32px; font-weight: 800; line-height: 1; }
+.about-factory__stats span { display: block; margin-top: 5px; color: var(--v-ink-soft); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+.about-factory__figure, .about-craft__figure { position: relative; margin: 0; overflow: hidden; border-radius: 10px; }
+.about-factory__figure img { width: 100%; height: 420px; object-fit: cover; display: block; }
+.about-factory__figure figcaption { position: absolute; inset: auto 0 0; padding: 40px 18px 16px; color: #fff; background: linear-gradient(transparent, rgba(10,14,18,.88)); }
+.about-factory__figure figcaption strong { display: block; font-size: 15px; }
+.about-factory__figure figcaption span { display: block; margin-top: 3px; color: rgba(255,255,255,.7); font-size: 12px; }
+.about-craft { padding: clamp(64px, 8vw, 100px) 0; background: #191d1f; color: #fff; }
+.about-craft__inner { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+.about-craft__figure img { width: 100%; height: 400px; object-fit: cover; display: block; }
+.about-craft__figure figcaption { position: absolute; inset: auto 0 0; padding: 36px 16px 14px; color: #fff; background: linear-gradient(transparent, rgba(10,14,18,.8)); font-size: 13px; }
+.about-craft h2 { margin-top: 15px; font-size: clamp(2.2rem, 4vw, 3.6rem); line-height: .98; text-transform: uppercase; }
+.about-craft__copy > p { margin-top: 20px; max-width: 560px; color: rgba(255,255,255,.68); font-size: 15px; line-height: 1.75; }
+.about-craft__badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 28px; }
+.about-craft__badges > div { padding: 14px 10px; border: 1px solid rgba(255,255,255,.16); border-radius: 8px; text-align: center; }
+.about-craft__badges strong { display: block; font-size: 13px; }
+.about-craft__badges span { display: block; margin-top: 4px; color: rgba(255,255,255,.5); font-size: 11px; }
 .about-intro { display: grid; grid-template-columns: .9fr 1.1fr; gap: 60px; align-items: start; }
 .about-intro h2, .about-principles__head h2, .about-next h2 { margin-top: 17px; font-size: clamp(2.2rem, 4vw, 3.8rem); line-height: .98; text-transform: uppercase; }
 .about-intro__copy { display: grid; gap: 18px; max-width: 620px; color: var(--v-ink-soft); font-size: 15px; }
@@ -152,6 +221,9 @@ const principles = [
 .about-next__contact { color: var(--v-ink-soft); font-size: 13px; }
 .about-next__contact:hover { color: var(--v-green); }
 @media (max-width: 720px) {
+  .about-factory__inner, .about-craft__inner { grid-template-columns: 1fr; gap: 28px; }
+  .about-factory__figure img, .about-craft__figure img { height: 300px; }
+  .about-craft__badges { grid-template-columns: 1fr; }
   .about-intro { grid-template-columns: 1fr; gap: 24px; }
   .about-facts__grid { grid-template-columns: 1fr; }
   .about-principles__grid { grid-template-columns: 1fr; }
