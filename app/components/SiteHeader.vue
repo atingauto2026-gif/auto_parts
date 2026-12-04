@@ -2,7 +2,6 @@
 import type { CatalogCategory } from '#shared/types'
 
 const route = useRoute()
-const config = useRuntimeConfig()
 
 const { data: catalog } = await useFetch<{
   categories: CatalogCategory[]
@@ -50,8 +49,6 @@ function onDocumentClick(event: MouseEvent) {
 onMounted(() => document.addEventListener('click', onDocumentClick))
 onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
 watch(() => route.fullPath, closeAll)
-
-const accountUrl = computed(() => config.public.storeDomain ? `https://${config.public.storeDomain}/account` : '')
 </script>
 
 <template>
@@ -63,6 +60,8 @@ const accountUrl = computed(() => config.public.storeDomain ? `https://${config.
       </NuxtLink>
 
       <nav class="site-header__nav" aria-label="Primary">
+        <NuxtLink to="/" class="site-link" :class="{ 'is-active': isActive('/') }">Home</NuxtLink>
+
         <div ref="dropdown" class="site-dropdown">
           <button
             type="button"
@@ -106,8 +105,6 @@ const accountUrl = computed(() => config.public.storeDomain ? `https://${config.
         >
           {{ link.label }}
         </NuxtLink>
-
-        <a v-if="accountUrl" :href="accountUrl" class="site-link">Account</a>
       </nav>
 
       <div class="site-header__actions">
@@ -128,6 +125,7 @@ const accountUrl = computed(() => config.public.storeDomain ? `https://${config.
 
   <Transition name="site-mobile">
     <div v-if="mobileOpen" class="site-mobile">
+      <NuxtLink to="/" @click="closeAll">Home</NuxtLink>
       <NuxtLink to="/products" @click="closeAll">All products</NuxtLink>
       <NuxtLink
         v-for="category in categories"
@@ -140,7 +138,6 @@ const accountUrl = computed(() => config.public.storeDomain ? `https://${config.
       <NuxtLink v-for="link in navLinks" :key="link.to" :to="link.to" @click="closeAll">
         {{ link.label }}
       </NuxtLink>
-      <a v-if="accountUrl" :href="accountUrl">Account</a>
     </div>
   </Transition>
 </template>
