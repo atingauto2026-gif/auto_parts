@@ -299,38 +299,6 @@ if (faqLd.value) {
       </div>
     </section>
 
-    <!-- 4b · Quality: tested, not claimed -->
-    <section class="dl-section dl-section--soft dl-anchor">
-      <div class="dl-inner">
-        <div class="dl-quality">
-          <div class="dl-quality__copy" data-reveal>
-            <p class="dl-eyebrow">Quality</p>
-            <h2>Tested, <span class="dl-accent">not claimed.</span></h2>
-            <p class="dl-lede">
-              Every unit passes the bench before it is boxed — temperature cycling, pressure
-              calibration and an electrical check with a multimeter, one piece at a time.
-            </p>
-            <ul class="dl-quality__list">
-              <li>Temperature cycle testing on every batch</li>
-              <li>Pressure calibration to 0.1 MPa resolution</li>
-              <li>100% electrical verification, unit by unit</li>
-              <li>Serial traceability on request</li>
-            </ul>
-          </div>
-          <div class="dl-quality__media" data-reveal>
-            <figure>
-              <img src="/factory/test-cabinet.webp" alt="Temperature test cabinet" loading="lazy">
-              <figcaption>Temperature test cabinet</figcaption>
-            </figure>
-            <figure>
-              <img src="/factory/pressure-bench.webp" alt="Pressure calibration bench, 0.1 MPa" loading="lazy">
-              <figcaption>Pressure calibration bench, 0.1 MPa</figcaption>
-            </figure>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- 5 · Performance -->
     <section v-if="performance" class="dl-section">
       <div class="dl-inner">
@@ -419,7 +387,7 @@ if (faqLd.value) {
       <div class="dl-inner">
         <div class="dl-section__head" data-reveal>
           <p class="dl-eyebrow">Applications</p>
-          <h2>Where it earns its keep</h2>
+          <h2>Vehicle applications</h2>
         </div>
 
         <div class="dl-apps">
@@ -510,20 +478,3 @@ if (faqLd.value) {
     </section>
   </div>
 </template>
-
-<style scoped>
-.dl-quality { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
-.dl-quality__copy h2 { margin-top: 14px; font-size: clamp(2rem, 4vw, 3.4rem); line-height: .98; text-transform: uppercase; }
-.dl-quality__copy .dl-lede { margin-top: 18px; }
-.dl-quality__list { list-style: none; margin-top: 22px; display: grid; gap: 9px; }
-.dl-quality__list li { position: relative; padding-left: 26px; color: var(--v-ink-soft); font-size: 14px; }
-.dl-quality__list li::before { content: "✓"; position: absolute; left: 0; color: var(--v-green); font-weight: 800; }
-.dl-quality__media { display: grid; gap: 16px; }
-.dl-quality__media figure { position: relative; margin: 0; overflow: hidden; border-radius: 8px; }
-.dl-quality__media img { width: 100%; height: 240px; object-fit: cover; display: block; }
-.dl-quality__media figcaption { position: absolute; inset: auto 0 0; padding: 32px 14px 12px; color: #fff; background: linear-gradient(transparent, rgba(10,14,18,.82)); font-size: 12px; font-weight: 600; }
-@media (max-width: 820px) {
-  .dl-quality { grid-template-columns: 1fr; gap: 28px; }
-  .dl-quality__media img { height: 220px; }
-}
-</style>
