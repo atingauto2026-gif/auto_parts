@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useI18n()
 const props = defineProps<{
   modelValue: number
   min?: number
@@ -29,7 +30,7 @@ function onChange(value: number | string | null) {
       :controls="true"
       size="middle"
       class="v-qty__control"
-      aria-label="Quantity"
+      :aria-label="t('Quantity')"
       @change="onChange"
     />
   </div>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const config = useRuntimeConfig()
+const { t } = useI18n()
 
 const form = reactive({
   name: '',
@@ -62,72 +63,72 @@ async function submit() {
 <template>
   <div class="ct-form antd-contact-form">
     <a-typography-title :level="4" class="ct-form__title">
-      Send your enquiry
+      {{ t('Send your enquiry') }}
     </a-typography-title>
     <a-typography-paragraph class="ct-form__intro">
-      Share your part numbers and target volumes — we reply with availability, pricing and full trade terms.
+      {{ t('Share your part numbers and target volumes — we reply with availability, pricing and full trade terms.') }}
     </a-typography-paragraph>
 
     <a-form v-if="!sent" :model="form" layout="vertical" @finish="submit">
       <div class="ct-form__grid">
         <a-form-item
-          label="Name"
+          :label="t('Name')"
           name="name"
-          :rules="[{ required: true, message: 'Please enter your name.' }]"
+          :rules="[{ required: true, message: t('Please enter your name.') }]"
         >
-          <a-input v-model:value="form.name" autocomplete="name" placeholder="Your name" />
+          <a-input v-model:value="form.name" autocomplete="name" :placeholder="t('Your name')" />
         </a-form-item>
 
         <a-form-item
-          label="Business email"
+          :label="t('Business email')"
           name="email"
           :rules="[
-            { required: true, message: 'Please enter your email address.' },
-            { type: 'email', message: 'Please enter a valid email address.' },
+            { required: true, message: t('Please enter your email address.') },
+            { type: 'email', message: t('Please enter a valid email address.') },
           ]"
         >
           <a-input v-model:value="form.email" type="email" autocomplete="email" placeholder="you@company.com" />
         </a-form-item>
 
         <a-form-item
-          label="Company"
+          :label="t('Company')"
           name="company"
-          :rules="[{ required: true, message: 'Please enter your company name.' }]"
+          :rules="[{ required: true, message: t('Please enter your company name.') }]"
         >
-          <a-input v-model:value="form.company" autocomplete="organization" placeholder="Company or trading name" />
+          <a-input v-model:value="form.company" autocomplete="organization" :placeholder="t('Company or trading name')" />
         </a-form-item>
 
-        <a-form-item label="Country / target market" name="country">
-          <a-input v-model:value="form.country" autocomplete="country-name" placeholder="e.g. Germany / DACH distributors" />
+        <a-form-item :label="t('Country / target market')" name="country">
+          <a-input v-model:value="form.country" autocomplete="country-name" :placeholder="t('e.g. Germany / DACH distributors')" />
         </a-form-item>
 
-        <a-form-item label="Phone / WhatsApp" name="phone">
-          <a-input v-model:value="form.phone" type="tel" autocomplete="tel" placeholder="Include country code" />
+        <a-form-item :label="t('Phone / WhatsApp')" name="phone">
+          <a-input v-model:value="form.phone" type="tel" autocomplete="tel" :placeholder="t('Include country code')" />
         </a-form-item>
 
-        <a-form-item label="Estimated volume" name="volume">
-          <a-input v-model:value="form.volume" placeholder="e.g. 500 pcs trial, 5,000 pcs / year" />
+        <a-form-item :label="t('Estimated volume')" name="volume">
+          <a-input v-model:value="form.volume" :placeholder="t('e.g. 500 pcs trial, 5,000 pcs / year')" />
         </a-form-item>
 
-        <a-form-item class="ct-form__full" label="OE / part numbers" name="product">
+        <a-form-item class="ct-form__full" :label="t('OE / part numbers')" name="product">
           <a-input
             v-model:value="form.product"
-            placeholder="OE number, factory number or cross reference — several are fine"
+            :placeholder="t('OE number, factory number or cross reference — several are fine')"
           />
         </a-form-item>
 
         <a-form-item
           class="ct-form__full"
-          label="How can we help?"
+          :label="t('How can we help?')"
           name="message"
-          :rules="[{ required: true, message: 'Please tell us a little about your requirement.' }]"
+          :rules="[{ required: true, message: t('Please tell us a little about your requirement.') }]"
         >
           <a-textarea
             v-model:value="form.message"
             :rows="4"
             :maxlength="3000"
             show-count
-            placeholder="Vehicle applications, quality requirements, packing needs, certifications — anything that helps us quote accurately."
+            :placeholder="t('Vehicle applications, quality requirements, packing needs, certifications — anything that helps us quote accurately.')"
           />
         </a-form-item>
       </div>
@@ -142,25 +143,25 @@ async function submit() {
 
       <div class="ct-form__foot">
         <p>
-          We use your details only to answer this enquiry. Prefer email?
+          {{ t('We use your details only to answer this enquiry. Prefer email?') }}
           <a v-if="config.public.email" :href="`mailto:${config.public.email}`" style="text-decoration: underline">{{ config.public.email }}</a>
-          <span v-else>Use this form and our export team will reply directly.</span>
+          <span v-else>{{ t('Use this form and our export team will reply directly.') }}</span>
         </p>
         <a-button html-type="submit" type="primary" size="large" :loading="sending">
           <template #icon><AppIcon name="mail" :size="16" /></template>
-          Send enquiry
+          {{ t('Send enquiry') }}
         </a-button>
       </div>
     </a-form>
 
     <div v-else class="ct-form__success">
-      <a-alert type="success" show-icon message="Thanks — your enquiry is on its way.">
+      <a-alert type="success" show-icon :message="t('Thanks — your enquiry is on its way.')">
         <template #description>
-          Our export team will come back to you with availability, pricing and full trade terms.
+          {{ t('Our export team will come back to you with availability, pricing and full trade terms.') }}
         </template>
       </a-alert>
       <a-button type="default" style="margin-top: 18px" @click="sent = false">
-        Send another enquiry
+        {{ t('Send another enquiry') }}
       </a-button>
     </div>
   </div>

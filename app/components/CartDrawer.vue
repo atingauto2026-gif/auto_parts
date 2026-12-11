@@ -3,6 +3,8 @@
  * Slide-over cart. Opens automatically after `useCart().add()` resolves so the
  * customer sees what happened instead of only a badge change.
  */
+const { t } = useI18n()
+
 const {
   cart,
   count,
@@ -144,19 +146,19 @@ onBeforeUnmount(() => {
           class="cd__panel"
           role="dialog"
           aria-modal="true"
-          aria-label="Shopping cart"
+          :aria-label="t('Shopping cart')"
         >
           <header class="cd__head">
             <div>
-              <p class="cd__eyebrow">Your cart</p>
-              <h2 class="cd__title">{{ count }} {{ count === 1 ? 'item' : 'items' }}</h2>
+              <p class="cd__eyebrow">{{ t('Your cart') }}</p>
+              <h2 class="cd__title">{{ count }} {{ count === 1 ? t('item') : t('items') }}</h2>
             </div>
 
             <button
               ref="closeButton"
               type="button"
               class="cd__close"
-              aria-label="Close cart"
+              :aria-label="t('Close cart')"
               @click="closeDrawer"
             >
               <AppIcon name="close" :size="18" />
@@ -165,10 +167,10 @@ onBeforeUnmount(() => {
 
           <div v-if="isEmpty" class="cd__empty">
             <span class="cd__empty-icon"><AppIcon name="cart" :size="26" /></span>
-            <h3>Your cart is empty</h3>
-            <p>Add a machine to see it here, or talk to us and we will size one for your ground.</p>
+            <h3>{{ t('Your cart is empty') }}</h3>
+            <p>{{ t('Add a product to see it here, or talk to us and we will help you find the right fit.') }}</p>
             <NuxtLink to="/products" class="v-btn v-btn--primary" @click="closeDrawer">
-              Browse products
+              {{ t('Browse products') }}
             </NuxtLink>
           </div>
 
@@ -220,7 +222,7 @@ onBeforeUnmount(() => {
                       :disabled="busy || pending"
                       @click="removeLine(line.id)"
                     >
-                      Remove
+                      {{ t('Remove') }}
                     </a-button>
                   </div>
                 </li>
@@ -231,11 +233,11 @@ onBeforeUnmount(() => {
 
             <footer class="cd__foot">
               <div class="cd__subtotal">
-                <span>Subtotal</span>
+                <span>{{ t('Subtotal') }}</span>
                 <strong>{{ subtotal }}</strong>
               </div>
               <p class="cd__note">
-                Shipping and applicable taxes are confirmed at checkout.
+                {{ t('Shipping and applicable taxes are confirmed at checkout.') }}
               </p>
 
               <a-button
@@ -246,17 +248,16 @@ onBeforeUnmount(() => {
                 :disabled="!cart?.checkoutUrl"
                 @click="checkout"
               >
-                Continue to checkout
+                {{ t('Continue to checkout') }}
                 <AppIcon name="arrow-right" :size="16" />
               </a-button>
 
               <NuxtLink to="/cart" class="cd__cartlink" @click="closeDrawer">
-                View full cart
+                {{ t('View full cart') }}
               </NuxtLink>
 
               <p v-if="!checkoutEnabled" class="cd__preview">
-                Preview catalogue — checkout opens on Shopify once a Storefront API token is
-                configured.
+                {{ t('Preview catalogue — checkout opens on Shopify once a Storefront API token is configured.') }}
               </p>
             </footer>
           </template>

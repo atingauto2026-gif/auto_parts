@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const config = useRuntimeConfig()
+const { t } = useI18n()
 const year = new Date().getFullYear()
 const company = config.public.company as Record<string, string>
 
@@ -34,26 +35,26 @@ const legalLinks = [
         <div class="site-footer__brand">
           <div class="site-footer__wordmark">VAKTRA<span>AUTO PARTS &amp; ACCESSORIES</span></div>
           <p class="site-footer__tagline">
-            OE-referenced automotive sensors, switches and control components for distributors, importers and workshop chains.
+            {{ t('OE-referenced automotive sensors, switches and control components for distributors, importers and workshop chains.') }}
           </p>
         </div>
 
         <div>
-          <div class="site-footer__heading">Products</div>
+          <div class="site-footer__heading">{{ t('Products') }}</div>
           <NuxtLink v-for="link in productLinks" :key="link.to" :to="link.to" class="site-footer__link">
-            {{ link.label }}
+            {{ t(link.label) }}
           </NuxtLink>
         </div>
 
         <div>
-          <div class="site-footer__heading">Company</div>
+          <div class="site-footer__heading">{{ t('Company') }}</div>
           <NuxtLink v-for="link in companyLinks" :key="link.to" :to="link.to" class="site-footer__link">
-            {{ link.label }}
+            {{ t(link.label) }}
           </NuxtLink>
         </div>
 
         <div>
-          <div class="site-footer__heading">Contact</div>
+          <div class="site-footer__heading">{{ t('Contact') }}</div>
           <a v-if="config.public.email" class="site-footer__link" :href="`mailto:${config.public.email}`">
             {{ config.public.email }}
           </a>
@@ -70,14 +71,14 @@ const legalLinks = [
             WhatsApp: {{ config.public.whatsapp }}
           </a>
           <span v-if="company?.addressLine" class="site-footer__link">{{ company.addressLine }}</span>
-          <NuxtLink to="/contact" class="site-footer__link">Send an enquiry →</NuxtLink>
+          <NuxtLink to="/contact" class="site-footer__link">{{ t('Send an enquiry →') }}</NuxtLink>
         </div>
       </div>
 
       <div class="site-footer__bottom">
-        <span>© {{ year }} {{ company?.legalName || 'VAKTRA' }}. All rights reserved.</span>
+        <span>© {{ year }} {{ company?.legalName || 'VAKTRA' }}. {{ t('All rights reserved.') }}</span>
         <span class="site-footer__legal">
-          <NuxtLink v-for="link in legalLinks" :key="link.to" :to="link.to">{{ link.label }}</NuxtLink>
+          <NuxtLink v-for="link in legalLinks" :key="link.to" :to="link.to">{{ t(link.label) }}</NuxtLink>
         </span>
       </div>
     </div>

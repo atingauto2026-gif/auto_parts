@@ -2,6 +2,8 @@
 import type { CatalogCategory } from '#shared/types'
 
 const route = useRoute()
+const config = useRuntimeConfig()
+const { t } = useI18n()
 
 const { data: catalog } = await useFetch<{
   categories: CatalogCategory[]
@@ -49,6 +51,8 @@ function onDocumentClick(event: MouseEvent) {
 onMounted(() => document.addEventListener('click', onDocumentClick))
 onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
 watch(() => route.fullPath, closeAll)
+
+const accountUrl = computed(() => config.public.storeDomain ? `https://${config.public.storeDomain}/account` : '')
 </script>
 
 <template>
@@ -60,8 +64,6 @@ watch(() => route.fullPath, closeAll)
       </NuxtLink>
 
       <nav class="site-header__nav" aria-label="Primary">
-        <NuxtLink to="/" class="site-link" :class="{ 'is-active': isActive('/') }">Home</NuxtLink>
-
         <div ref="dropdown" class="site-dropdown">
           <button
             type="button"
@@ -70,7 +72,7 @@ watch(() => route.fullPath, closeAll)
             :aria-expanded="productsOpen"
             @click="productsOpen = !productsOpen"
           >
-            Products
+            {{ t('Products') }}
             <AppIcon
               name="chevron-down"
               :size="12"
@@ -80,7 +82,7 @@ watch(() => route.fullPath, closeAll)
 
           <div v-if="productsOpen" class="site-dropdown__menu">
             <NuxtLink to="/products" class="site-dropdown__link" @click="productsOpen = false">
-              <span>All products</span>
+              <span>{{ t('All products') }}</span>
               <AppIcon name="arrow-right" :size="14" />
             </NuxtLink>
             <NuxtLink
@@ -90,7 +92,7 @@ watch(() => route.fullPath, closeAll)
               class="site-dropdown__link"
               @click="productsOpen = false"
             >
-              <span>{{ category.label }}</span>
+              <span>{{ t(category.label) }}</span>
               <AppIcon name="chevron-right" :size="13" />
             </NuxtLink>
           </div>
@@ -103,11 +105,14 @@ watch(() => route.fullPath, closeAll)
           class="site-link"
           :class="{ 'is-active': isActive(link.to) }"
         >
-          {{ link.label }}
+          {{ t(link.label) }}
         </NuxtLink>
+
+        <a v-if="accountUrl" :href="accountUrl" class="site-link">{{ t('Account') }}</a>
       </nav>
 
       <div class="site-header__actions">
+        <LanguageSwitcher />
         <ThemeToggle />
 
         <button
@@ -125,19 +130,20 @@ watch(() => route.fullPath, closeAll)
 
   <Transition name="site-mobile">
     <div v-if="mobileOpen" class="site-mobile">
-      <NuxtLink to="/" @click="closeAll">Home</NuxtLink>
-      <NuxtLink to="/products" @click="closeAll">All products</NuxtLink>
+      <NuxtLink to="/products" @click="closeAll">{{ t('All products') }}</NuxtLink>
       <NuxtLink
         v-for="category in categories"
         :key="category.id"
         :to="`/products?category=${category.id}`"
         @click="closeAll"
       >
-        {{ category.label }}
+        {{ t(category.label) }}
       </NuxtLink>
       <NuxtLink v-for="link in navLinks" :key="link.to" :to="link.to" @click="closeAll">
-        {{ link.label }}
+        {{ t(link.label) }}
       </NuxtLink>
+      <a v-if="accountUrl" :href="accountUrl">{{ t('Account') }}</a>
+      <div class="site-mobile__lang"><LanguageSwitcher /></div>
     </div>
   </Transition>
 </template>
