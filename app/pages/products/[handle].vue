@@ -37,16 +37,6 @@ const faq = computed(() => landing.value.faq ?? [])
 const notes = computed(() => landing.value.notes ?? [])
 const specs = computed(() => landing.value.specs)
 
-// OE references are stored in product.tags (first tag is the VAKTRA part number).
-// Each links to its own /oe/[number] landing page for long-tail OE search traffic.
-const oeReferences = computed(() =>
-  Array.from(new Set(
-    (product.value.tags ?? []).filter(
-      (tag) => tag && tag !== landing.value.code && tag !== product.value.title.split(/[—–|-]/)[0]?.trim(),
-    ),
-  )),
-)
-
 const chartMax = computed(() =>
   Math.max(1, ...(performance.value?.points.map((point) => point.value) ?? [1])),
 )
@@ -257,7 +247,7 @@ if (faqLd.value) {
           </div>
 
           <aside class="dl-buy__aside">
-            <h3>Check compatibility before you order</h3>
+            <h3>Check fitment before ordering</h3>
             <p>
               Fitment can vary by year, trim and market. Share your vehicle details with our team
               if you want a second opinion before ordering.
@@ -309,38 +299,6 @@ if (faqLd.value) {
       </div>
     </section>
 
-    <!-- 4b · Quality: tested, not claimed -->
-    <section class="dl-section dl-section--soft dl-anchor">
-      <div class="dl-inner">
-        <div class="dl-quality">
-          <div class="dl-quality__copy" data-reveal>
-            <p class="dl-eyebrow">Quality</p>
-            <h2>Tested, <span class="dl-accent">not claimed.</span></h2>
-            <p class="dl-lede">
-              Every unit passes the bench before it is boxed — temperature cycling, pressure
-              calibration and an electrical check with a multimeter, one piece at a time.
-            </p>
-            <ul class="dl-quality__list">
-              <li>Temperature cycle testing on every batch</li>
-              <li>Pressure calibration to 0.1 MPa resolution</li>
-              <li>100% electrical verification, unit by unit</li>
-              <li>Serial traceability on request</li>
-            </ul>
-          </div>
-          <div class="dl-quality__media" data-reveal>
-            <figure>
-              <img src="/factory/test-cabinet.webp" alt="Temperature test cabinet" loading="lazy">
-              <figcaption>Temperature test cabinet</figcaption>
-            </figure>
-            <figure>
-              <img src="/factory/pressure-bench.webp" alt="Pressure calibration bench, 0.1 MPa" loading="lazy">
-              <figcaption>Pressure calibration bench, 0.1 MPa</figcaption>
-            </figure>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- 5 · Performance -->
     <section v-if="performance" class="dl-section">
       <div class="dl-inner">
@@ -382,7 +340,7 @@ if (faqLd.value) {
       <div class="dl-inner">
         <div class="dl-section__head" data-reveal>
           <p class="dl-eyebrow">Detail</p>
-          <h2>Close-up on the engineering</h2>
+          <h2>Product details</h2>
           <p class="dl-lede">
             The hardware decisions behind the specification — not optional extras.
           </p>
@@ -406,7 +364,7 @@ if (faqLd.value) {
       <div class="dl-inner">
         <div class="dl-section__head" data-reveal>
           <p class="dl-eyebrow">Operating envelope</p>
-          <h2>Built to stop before something goes wrong</h2>
+          <h2>Safety and testing</h2>
         </div>
 
         <div class="dl-apps">
@@ -429,7 +387,7 @@ if (faqLd.value) {
       <div class="dl-inner">
         <div class="dl-section__head" data-reveal>
           <p class="dl-eyebrow">Applications</p>
-          <h2>Where it earns its keep</h2>
+          <h2>Vehicle applications</h2>
         </div>
 
         <div class="dl-apps">
@@ -471,30 +429,12 @@ if (faqLd.value) {
       </div>
     </section>
 
-    <!-- 8b · OE cross-reference -->
-    <section v-if="oeReferences.length" id="cross-reference" class="dl-section dl-section--soft dl-anchor">
-      <div class="dl-inner">
-        <div class="dl-section__head" data-reveal>
-          <p class="dl-eyebrow">OE cross-reference</p>
-          <h2>Also known as</h2>
-        </div>
-        <p class="dl-xref__lead" data-reveal>
-          This {{ landing.code }} replaces the OE references below. Open any number for fitment detail, or send us yours to confirm.
-        </p>
-        <ul class="dl-xref">
-          <li v-for="ref in oeReferences" :key="ref">
-            <NuxtLink :to="`/oe/${encodeURIComponent(ref)}`">{{ ref }}</NuxtLink>
-          </li>
-        </ul>
-      </div>
-    </section>
-
     <!-- 9 · FAQ -->
     <section v-if="faq.length" id="faq" class="dl-section dl-section--panel dl-anchor">
       <div class="dl-inner">
         <div class="dl-section__head" data-reveal>
           <p class="dl-eyebrow">Questions</p>
-          <h2>Before you commit</h2>
+          <h2>Frequently asked questions</h2>
         </div>
 
         <div class="dl-faq">
@@ -511,7 +451,7 @@ if (faqLd.value) {
       <div class="dl-inner dl-quote__inner">
         <div class="dl-quote__copy" data-reveal>
           <p class="dl-eyebrow">Request a quote</p>
-          <h2>Need a hand with {{ landing.code }}?</h2>
+          <h2>Request a quote for {{ landing.code }}</h2>
           <p class="dl-quote__lead">
             Send us your vehicle make, model, year and the part you’re considering. We’ll help you
             check the details before you buy.
@@ -538,25 +478,3 @@ if (faqLd.value) {
     </section>
   </div>
 </template>
-
-<style scoped>
-.dl-xref__lead { max-width: 62ch; margin-top: 14px; color: var(--v-ink-soft); font-size: 15px; }
-.dl-xref { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
-.dl-xref li { margin: 0; }
-.dl-xref a { display: inline-block; padding: 8px 14px; border: 1px solid var(--v-line); border-radius: 999px; background: var(--v-surface); color: var(--v-ink); font-family: var(--v-font-mono, monospace); font-size: 13px; font-weight: 600; transition: border-color .2s, color .2s; }
-.dl-xref a:hover { border-color: var(--v-accent); color: var(--v-accent); }
-.dl-quality { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
-.dl-quality__copy h2 { margin-top: 14px; font-size: clamp(2rem, 4vw, 3.4rem); line-height: .98; text-transform: uppercase; }
-.dl-quality__copy .dl-lede { margin-top: 18px; }
-.dl-quality__list { list-style: none; margin-top: 22px; display: grid; gap: 9px; }
-.dl-quality__list li { position: relative; padding-left: 26px; color: var(--v-ink-soft); font-size: 14px; }
-.dl-quality__list li::before { content: "✓"; position: absolute; left: 0; color: var(--v-green); font-weight: 800; }
-.dl-quality__media { display: grid; gap: 16px; }
-.dl-quality__media figure { position: relative; margin: 0; overflow: hidden; border-radius: 8px; }
-.dl-quality__media img { width: 100%; height: 240px; object-fit: cover; display: block; }
-.dl-quality__media figcaption { position: absolute; inset: auto 0 0; padding: 32px 14px 12px; color: #fff; background: linear-gradient(transparent, rgba(10,14,18,.82)); font-size: 12px; font-weight: 600; }
-@media (max-width: 820px) {
-  .dl-quality { grid-template-columns: 1fr; gap: 28px; }
-  .dl-quality__media img { height: 220px; }
-}
-</style>
