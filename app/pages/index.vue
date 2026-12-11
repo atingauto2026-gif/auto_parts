@@ -3,6 +3,7 @@ import type { CatalogCategory, ShopProduct } from '#shared/types'
 
 const config = useRuntimeConfig()
 const router = useRouter()
+const { t } = useI18n()
 const search = ref('')
 
 const { data: catalog } = await useFetch<{
@@ -27,12 +28,10 @@ function findParts() {
 }
 
 useSeoMeta({
-  title: 'Automotive sensors & control components',
-  description:
-    'OE-referenced automotive sensors, switches, solenoid valves and pressure monitoring components for wholesale buyers. Request pricing, MOQ and fitment support.',
-  ogTitle: 'VAKTRA — automotive sensors & control components',
-  ogDescription:
-    'OE-referenced sensors, switches and control components for distributors, importers and workshop chains. Wholesale enquiries welcome.',
+  title: () => t('Automotive sensors & control components'),
+  description: () => t('OE-referenced automotive sensors, switches, solenoid valves and pressure monitoring components for wholesale buyers. Request pricing, MOQ and fitment support.'),
+  ogTitle: () => t('VAKTRA — automotive sensors & control components'),
+  ogDescription: () => t('OE-referenced sensors, switches and control components for distributors, importers and workshop chains. Wholesale enquiries welcome.'),
   ogType: 'website',
   ogImage: `${config.public.siteUrl}/og/og-cover.jpg`,
 })
@@ -45,51 +44,51 @@ useHead({
 <template>
   <div class="store-home">
     <div class="home-announcement">
-      <span>Automotive components for global applications</span>
+      <span>{{ t('Automotive components for global applications') }}</span>
       <span class="home-announcement__dot">·</span>
-      <span>OE references · Technical support · Wholesale enquiries</span>
+      <span>{{ t('OE references · Technical support · Wholesale enquiries') }}</span>
     </div>
 
     <section class="home-hero">
       <img
         class="home-hero__image"
         src="/og/hero-sensors.webp"
-        alt="Automotive sensors and switches — coolant temperature, oil pressure, thermo switches and TPMS"
+        :alt="t('Automotive sensors and switches — coolant temperature, oil pressure, thermo switches and TPMS')"
         fetchpriority="high"
       >
       <div class="home-hero__shade"></div>
       <div class="home-container home-hero__content">
-        <p class="home-kicker"><span></span>Coolant temp · Oil pressure · Thermo switches · TPMS</p>
-        <h1>Automotive Sensors<br><em>&amp; Switches.</em></h1>
+        <p class="home-kicker"><span></span>{{ t('Coolant temp · Oil pressure · Thermo switches · TPMS') }}</p>
+        <h1>{{ t('Automotive Sensors') }}<br><em>{{ t('& Switches.') }}</em></h1>
         <p class="home-hero__text">
-          Machined and tested in our own workshop since 1999. Search by OE number, get a quote, ship with confidence.
+          {{ t('Machined and tested in our own workshop since 1999. Search by OE number, get a quote, ship with confidence.') }}
         </p>
         <form class="home-search" role="search" @submit.prevent="findParts">
-          <label class="v-sr-only" for="part-search">Search auto parts and accessories</label>
+          <label class="v-sr-only" for="part-search">{{ t('Search auto parts and accessories') }}</label>
           <input
             id="part-search"
             v-model="search"
             type="search"
-            placeholder="Search by product name, OE number or part number"
+            :placeholder="t('Search by product name, OE number or part number')"
           >
-          <button type="submit" aria-label="Search">
-            <span>Search catalogue</span>
+          <button type="submit" :aria-label="t('Search')">
+            <span>{{ t('Search catalogue') }}</span>
             <AppIcon name="arrow-right" :size="17" />
           </button>
         </form>
         <div class="home-hero__links">
-          <NuxtLink to="/products">Explore components <AppIcon name="arrow-right" :size="14" /></NuxtLink>
-          <span>Popular: Coolant sensors · Solenoid valves · TPMS</span>
+          <NuxtLink to="/products">{{ t('Explore components') }} <AppIcon name="arrow-right" :size="14" /></NuxtLink>
+          <span>{{ t('Popular: Coolant sensors · Solenoid valves · TPMS') }}</span>
         </div>
       </div>
-      <div class="home-hero__index">01 / ENGINEERED FOR PERFORMANCE</div>
+      <div class="home-hero__index">{{ t('01 / ENGINEERED FOR PERFORMANCE') }}</div>
     </section>
 
     <section class="home-assurance" aria-label="Why buyers work with us">
       <div class="home-container home-assurance__grid">
-        <div><span class="home-assurance__mark">01</span><p><strong>OE-referenced catalogue</strong><small>Fitment checked before listing</small></p></div>
-        <div><span class="home-assurance__mark">02</span><p><strong>Wholesale-ready supply</strong><small>MOQ, lead time and packing confirmed at quotation</small></p></div>
-        <div><span class="home-assurance__mark">03</span><p><strong>Technical support</strong><small>Application and cross-reference help from our team</small></p></div>
+        <div><span class="home-assurance__mark">01</span><p><strong>{{ t('OE-referenced catalogue') }}</strong><small>{{ t('Fitment checked before listing') }}</small></p></div>
+        <div><span class="home-assurance__mark">02</span><p><strong>{{ t('Wholesale-ready supply') }}</strong><small>{{ t('MOQ, lead time and packing confirmed at quotation') }}</small></p></div>
+        <div><span class="home-assurance__mark">03</span><p><strong>{{ t('Technical support') }}</strong><small>{{ t('Application and cross-reference help from our team') }}</small></p></div>
       </div>
     </section>
 
@@ -97,10 +96,10 @@ useHead({
       <div class="home-container">
         <div class="home-section__head">
           <div>
-            <p class="home-kicker home-kicker--dark"><span></span>Our product range</p>
-            <h2>Explore product categories</h2>
+            <p class="home-kicker home-kicker--dark"><span></span>{{ t('Our product range') }}</p>
+            <h2>{{ t('Explore product categories') }}</h2>
           </div>
-          <NuxtLink to="/products" class="home-text-link">Browse categories <AppIcon name="arrow-right" :size="15" /></NuxtLink>
+          <NuxtLink to="/products" class="home-text-link">{{ t('Browse categories') }} <AppIcon name="arrow-right" :size="15" /></NuxtLink>
         </div>
         <div class="home-category-grid">
           <NuxtLink
@@ -109,9 +108,9 @@ useHead({
             :to="`/products?category=${category.id}`"
             class="home-category"
           >
-            <img :src="category.image" :alt="category.label" loading="lazy">
+            <img :src="category.image" :alt="t(category.label)" loading="lazy">
             <span class="home-category__number">0{{ index + 1 }}</span>
-            <span class="home-category__label">{{ category.label }}</span>
+            <span class="home-category__label">{{ t(category.label) }}</span>
             <span class="home-category__arrow"><AppIcon name="arrow-right" :size="17" /></span>
           </NuxtLink>
         </div>
@@ -122,17 +121,17 @@ useHead({
       <div class="home-container">
         <div class="home-section__head">
           <div>
-            <p class="home-kicker home-kicker--dark"><span></span>VAKTRA catalogue</p>
-            <h2>Featured products</h2>
+            <p class="home-kicker home-kicker--dark"><span></span>{{ t('VAKTRA catalogue') }}</p>
+            <h2>{{ t('Featured products') }}</h2>
           </div>
-          <NuxtLink to="/products" class="home-text-link">Browse catalogue <AppIcon name="arrow-right" :size="15" /></NuxtLink>
+          <NuxtLink to="/products" class="home-text-link">{{ t('Browse catalogue') }} <AppIcon name="arrow-right" :size="15" /></NuxtLink>
         </div>
         <div v-if="featured.length" class="p-grid home-product-grid">
           <ProductCard v-for="product in featured" :key="product.id" :product="product" />
         </div>
         <div v-else class="home-empty">
-          <p>Our specialist catalogue is being prepared. Contact our team for availability, MOQ and OE reference support.</p>
-          <NuxtLink to="/products" class="home-text-link">Browse all parts <AppIcon name="arrow-right" :size="15" /></NuxtLink>
+          <p>{{ t('Our specialist catalogue is being prepared. Contact our team for availability, MOQ and OE reference support.') }}</p>
+          <NuxtLink to="/products" class="home-text-link">{{ t('Browse all parts') }} <AppIcon name="arrow-right" :size="15" /></NuxtLink>
         </div>
       </div>
     </section>
@@ -141,22 +140,22 @@ useHead({
       <div class="home-callout__image">
         <img
           src="https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1400&q=85"
-          alt="A well-equipped auto workshop"
+          :alt="t('A well-equipped auto workshop')"
           loading="lazy"
         >
       </div>
       <div class="home-callout__copy">
-        <p class="home-kicker"><span></span>Need help identifying a part?</p>
-        <h2>Find<br><em>the right part.</em></h2>
-        <p>Send us the OE number, factory number or an application photo. Our team will cross-reference the correct component and confirm availability.</p>
-        <NuxtLink to="/contact" class="home-button">Request a quotation <AppIcon name="arrow-right" :size="16" /></NuxtLink>
+        <p class="home-kicker"><span></span>{{ t('Need help identifying a part?') }}</p>
+        <h2>{{ t('Find') }}<br><em>{{ t('the right part.') }}</em></h2>
+        <p>{{ t('Send us the OE number, factory number or an application photo. Our team will cross-reference the correct component and confirm availability.') }}</p>
+        <NuxtLink to="/contact" class="home-button">{{ t('Request a quotation') }} <AppIcon name="arrow-right" :size="16" /></NuxtLink>
       </div>
     </section>
 
     <section class="home-bottom">
       <div class="home-container home-bottom__inner">
-        <div><span>PRECISION PARTS.</span><span>BUILT TO PERFORM.</span></div>
-        <NuxtLink to="/products" class="home-bottom__link">Request a product quote <AppIcon name="arrow-right" :size="16" /></NuxtLink>
+        <div><span>{{ t('PRECISION PARTS.') }}</span><span>{{ t('BUILT TO PERFORM.') }}</span></div>
+        <NuxtLink to="/products" class="home-bottom__link">{{ t('Request a product quote') }} <AppIcon name="arrow-right" :size="16" /></NuxtLink>
       </div>
     </section>
   </div>

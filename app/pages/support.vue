@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const config = useRuntimeConfig()
+const { t } = useI18n()
 
 const ogImage = `${config.public.siteUrl}/og/og-cover.jpg`
 
@@ -7,38 +8,37 @@ const channels = computed(() => [
   ...(config.public.email
     ? [{
         icon: 'mail',
-        title: 'Email',
+        title: t('Email'),
         value: config.public.email,
         action: `mailto:${config.public.email}`,
-        label: 'Send an email',
+        label: t('Send an email'),
       }]
     : []),
   ...(config.public.phone
     ? [{
         icon: 'phone',
-        title: 'Phone',
+        title: t('Phone'),
         value: config.public.phone,
         action: `tel:${config.public.phone}`,
-        label: 'Call us',
+        label: t('Call us'),
       }]
     : []),
   ...(config.public.whatsapp
     ? [{
         icon: 'whatsapp',
         title: 'WhatsApp',
-        value: 'Chat with our export team',
+        value: t('Chat with our export team'),
         action: `https://wa.me/${config.public.whatsapp}`,
-        label: 'Message us',
+        label: t('Message us'),
       }]
     : []),
 ])
 
 useSeoMeta({
-  title: 'Help & support',
-  description:
-    'OE cross-reference checks, quotations with full trade terms, shipping documents and after-shipment support for wholesale buyers.',
-  ogTitle: 'VAKTRA Support',
-  ogDescription: 'Procurement support for wholesale buyers — from enquiry to shipment.',
+  title: () => t('Help & support'),
+  description: () => t('OE cross-reference checks, quotations with full trade terms, shipping documents and after-shipment support for wholesale buyers.'),
+  ogTitle: () => t('VAKTRA Support'),
+  ogDescription: () => t('Procurement support for wholesale buyers — from enquiry to shipment.'),
   ogType: 'website',
   ogImage,
 })
@@ -52,9 +52,9 @@ useHead({
   <div>
     <section class="pg-hero">
       <div class="v-container">
-        <span class="v-eyebrow">Help &amp; support</span>
-        <h1>Procurement<br>support.</h1>
-        <p>Need a cross-reference checked, a quotation with full terms, or shipping documents prepared? Start here.</p>
+        <span class="v-eyebrow">{{ t('Help & support') }}</span>
+        <h1>{{ t('Procurement') }}<br>{{ t('support.') }}</h1>
+        <p>{{ t('Need a cross-reference checked, a quotation with full terms, or shipping documents prepared? Start here.') }}</p>
       </div>
     </section>
 
@@ -76,9 +76,9 @@ useHead({
           </a>
         </div>
         <div v-else class="cart-empty">
-          <h2>Direct contact details are being finalised</h2>
-          <p>Use the enquiry form — it reaches the same export team.</p>
-          <NuxtLink to="/contact" class="v-btn v-btn--primary">Contact us</NuxtLink>
+          <h2>{{ t('Direct contact details are being finalised') }}</h2>
+          <p>{{ t('Use the enquiry form — it reaches the same export team.') }}</p>
+          <NuxtLink to="/contact" class="v-btn v-btn--primary">{{ t('Contact us') }}</NuxtLink>
         </div>
       </div>
     </section>
@@ -86,38 +86,38 @@ useHead({
     <section class="v-section support-guide">
       <div class="v-container">
         <header class="lp-section-head">
-          <span class="v-eyebrow">Before you enquire</span>
-          <h2>What to include in your enquiry</h2>
-          <p class="v-lead">Include the details below and your first quotation will arrive with complete terms — not a round of follow-up questions.</p>
+          <span class="v-eyebrow">{{ t('Before you enquire') }}</span>
+          <h2>{{ t('What to include in your enquiry') }}</h2>
+          <p class="v-lead">{{ t('Include the details below and your first quotation will arrive with complete terms — not a round of follow-up questions.') }}</p>
         </header>
 
         <div class="lp-grid lp-grid--3">
           <article class="lp-feature">
             <span class="support-guide__number">01</span>
-            <h3>The part number</h3>
-            <p>Send the OE number, factory number or cross reference — or a photo of the part and its connector. We verify fitment and alternatives before quoting.</p>
+            <h3>{{ t('The part number') }}</h3>
+            <p>{{ t('Send the OE number, factory number or cross reference — or a photo of the part and its connector. We verify fitment and alternatives before quoting.') }}</p>
           </article>
           <article class="lp-feature">
             <span class="support-guide__number">02</span>
-            <h3>Your programme</h3>
-            <p>Tell us your target volumes, order frequency and destination market so we can quote MOQ, lead time and packing that actually fit.</p>
+            <h3>{{ t('Your programme') }}</h3>
+            <p>{{ t('Tell us your target volumes, order frequency and destination market so we can quote MOQ, lead time and packing that actually fit.') }}</p>
           </article>
           <article class="lp-feature">
             <span class="support-guide__number">03</span>
-            <h3>Shipping &amp; documents</h3>
-            <p>Incoterms, packing specification and export documents (commercial invoice, packing list, certificate of origin) are confirmed with every order.</p>
+            <h3>{{ t('Shipping & documents') }}</h3>
+            <p>{{ t('Incoterms, packing specification and export documents (commercial invoice, packing list, certificate of origin) are confirmed with every order.') }}</p>
           </article>
         </div>
 
         <div class="ab-cta support-cta">
-          <span class="v-eyebrow">Ready to start?</span>
-          <h2>Send your part numbers.</h2>
-          <p>We will come back with availability, pricing and full trade terms.</p>
+          <span class="v-eyebrow">{{ t('Ready to start?') }}</span>
+          <h2>{{ t('Send your part numbers.') }}</h2>
+          <p>{{ t('We will come back with availability, pricing and full trade terms.') }}</p>
           <div class="ab-cta__actions">
             <NuxtLink to="/contact" class="v-btn v-btn--primary v-btn--lg">
-              Send an enquiry <AppIcon name="arrow-right" :size="16" />
+              {{ t('Send an enquiry') }} <AppIcon name="arrow-right" :size="16" />
             </NuxtLink>
-            <NuxtLink to="/trade-terms" class="v-btn v-btn--outline v-btn--lg">Read trade terms</NuxtLink>
+            <NuxtLink to="/trade-terms" class="v-btn v-btn--outline v-btn--lg">{{ t('Read trade terms') }}</NuxtLink>
           </div>
         </div>
       </div>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const config = useRuntimeConfig()
+const { t } = useI18n()
 const company = config.public.company as Record<string, string>
 const hasCompanyFacts = computed(() =>
   Boolean(
@@ -11,12 +12,10 @@ const hasCompanyFacts = computed(() =>
 const ogImage = `${config.public.siteUrl}/og/og-cover.jpg`
 
 useSeoMeta({
-  title: 'About us',
-  description:
-    'VAKTRA is the export and trading company behind our own Wenzhou factory — automotive sensors, switches and control components manufactured since 1999, OE-referenced and fitment-checked.',
-  ogTitle: 'About VAKTRA',
-  ogDescription:
-    'OE-referenced automotive sensors and control components, produced in our own factory and verified against OE and application data before listing.',
+  title: () => t('About us'),
+  description: () => t('VAKTRA is the export and trading company behind our own Wenzhou factory — automotive sensors, switches and control components manufactured since 1999, OE-referenced and fitment-checked.'),
+  ogTitle: () => t('About VAKTRA'),
+  ogDescription: () => t('OE-referenced automotive sensors and control components, produced in our own factory and verified against OE and application data before listing.'),
   ogType: 'website',
   ogImage,
 })
@@ -25,53 +24,47 @@ useHead({
   link: [{ rel: 'canonical', href: `${config.public.siteUrl}/about` }],
 })
 
-const principles = [
+const principles = computed(() => [
   {
     number: '01',
-    title: 'Fitment verified',
-    text: 'Every part number is cross-checked against OE references and application data before it enters our catalogue. If fitment cannot be verified, we say so.',
+    title: t('Fitment verified'),
+    text: t('Every part number is cross-checked against OE references and application data before it enters our catalogue. If fitment cannot be verified, we say so.'),
   },
   {
     number: '02',
-    title: 'Focused product range',
-    text: 'We deliberately focus on a compact range — sensors, switches, solenoid valves and pressure monitoring — so quality control and availability stay in our own hands.',
+    title: t('Focused product range'),
+    text: t('We deliberately focus on a compact range — sensors, switches, solenoid valves and pressure monitoring — so quality control and availability stay in our own hands.'),
   },
   {
     number: '03',
-    title: 'Clear answers',
-    text: 'Quotations state MOQ, lead time, packing and Incoterms up front. If a part is not a good match for your programme, we tell you before you order.',
+    title: t('Clear answers'),
+    text: t('Quotations state MOQ, lead time, packing and Incoterms up front. If a part is not a good match for your programme, we tell you before you order.'),
   },
-]
+])
 </script>
 
 <template>
   <div class="about-page">
     <section class="pg-hero">
       <div class="v-container">
-        <span class="v-eyebrow">About VAKTRA</span>
-        <h1>Your automotive<br>sensor supplier.</h1>
-        <p>VAKTRA is the export company behind a Wenzhou factory building automotive sensors, switches and control components since 1999 — supplying distributors, importers and workshop chains.</p>
+        <span class="v-eyebrow">{{ t('About VAKTRA') }}</span>
+        <h1>{{ t('Your automotive') }}<br>{{ t('sensor supplier.') }}</h1>
+        <p>{{ t('VAKTRA is the export company behind a Wenzhou factory building automotive sensors, switches and control components since 1999 — supplying distributors, importers and workshop chains.') }}</p>
       </div>
     </section>
 
     <section class="v-section">
       <div class="v-container about-intro">
         <div>
-          <span class="v-eyebrow">How we work</span>
-          <h2>Our product catalogue</h2>
+          <span class="v-eyebrow">{{ t('How we work') }}</span>
+          <h2>{{ t('Our product catalogue') }}</h2>
         </div>
         <div class="about-intro__copy">
           <p>
-            VAKTRA is a Wenzhou trading and export company incorporated in 2025, set up to serve
-            international buyers of the products made by our own factory in Rui'an — manufacturing
-            automotive sensors, switches and control components since 1999. We verify every part
-            number against OE references and application data, and quote with complete commercial
-            terms.
+            {{ t('VAKTRA is a Wenzhou trading and export company incorporated in 2025, set up to serve international buyers of the products made by our own factory in Rui\'an — manufacturing automotive sensors, switches and control components since 1999. We verify every part number against OE references and application data, and quote with complete commercial terms.') }}
           </p>
           <p>
-            Our catalogue is deliberately compact — six specialist categories instead of ten
-            thousand listings — so that fitment data, stock position and packing quality are
-            things we can stand behind on every order.
+            {{ t('Our catalogue is deliberately compact — six specialist categories instead of ten thousand listings — so that fitment data, stock position and packing quality are things we can stand behind on every order.') }}
           </p>
         </div>
       </div>
@@ -80,22 +73,20 @@ const principles = [
     <section class="v-section about-factory">
       <div class="v-container about-factory__inner">
         <div class="about-factory__copy">
-          <span class="v-eyebrow">The factory behind VAKTRA</span>
-          <h2>Our factory <em>since 1999.</em></h2>
+          <span class="v-eyebrow">{{ t('The factory behind VAKTRA') }}</span>
+          <h2>{{ t('Our factory') }} <em>{{ t('since 1999.') }}</em></h2>
           <p>
-            The same workshop floor has been turning out precision components for over 25 years —
-            first as an OEM supplier, today also under the VAKTRA name. Machines come and go, but
-            the old ones never leave: they earned their place.
+            {{ t('The same workshop floor has been turning out precision components for over 25 years — first as an OEM supplier, today also under the VAKTRA name. Machines come and go, but the old ones never leave: they earned their place.') }}
           </p>
           <div class="about-factory__stats">
-            <div><strong>1999</strong><span>Founded</span></div>
-            <div><strong>25+</strong><span>Years machining</span></div>
-            <div><strong>1</strong><span>Workshop, no agents</span></div>
+            <div><strong>1999</strong><span>{{ t('Founded') }}</span></div>
+            <div><strong>25+</strong><span>{{ t('Years machining') }}</span></div>
+            <div><strong>1</strong><span>{{ t('Workshop, no agents') }}</span></div>
           </div>
         </div>
         <figure class="about-factory__figure">
-          <img src="/factory/punch-press.webp" alt="Old press still working in our workshop" loading="lazy">
-          <figcaption><strong>Veteran machinist, still on the workshop floor</strong></figcaption>
+          <img src="/factory/punch-press.webp" :alt="t('Old press still working in our workshop')" loading="lazy">
+          <figcaption><strong>{{ t('Veteran machinist, still on the workshop floor') }}</strong></figcaption>
         </figure>
       </div>
     </section>
@@ -103,37 +94,35 @@ const principles = [
     <section class="about-craft">
       <div class="v-container about-craft__inner">
         <figure class="about-craft__figure">
-          <img src="/factory/soldering.webp" alt="Hand soldering a sensor joint" loading="lazy">
-          <figcaption>Soldered joint by soldered joint</figcaption>
+          <img src="/factory/soldering.webp" :alt="t('Hand soldering a sensor joint')" loading="lazy">
+          <figcaption>{{ t('Soldered joint by soldered joint') }}</figcaption>
         </figure>
         <div class="about-craft__copy">
-          <span class="v-eyebrow">Craftsmanship</span>
-          <h2>Assembly<br><em>and inspection.</em></h2>
+          <span class="v-eyebrow">{{ t('Craftsmanship') }}</span>
+          <h2>{{ t('Assembly') }}<br><em>{{ t('and inspection.') }}</em></h2>
           <p>
-            CNC machines cut to tolerance, but a sensor is only as good as the hands that close it.
-            Every joint is soldered, every lead dressed, every part looked at — the same way, by the
-            same benches, since the first order in 1999. Slow where it matters, fast where it counts.
+            {{ t('CNC machines cut to tolerance, but a sensor is only as good as the hands that close it. Every joint is soldered, every lead dressed, every part looked at — the same way, by the same benches, since the first order in 1999. Slow where it matters, fast where it counts.') }}
           </p>
           <div class="about-craft__badges">
-            <div><strong>Hand-assembled</strong></div>
-            <div><strong>Joint-inspected</strong></div>
-            <div><strong>25-year workbenches</strong></div>
+            <div><strong>{{ t('Hand-assembled') }}</strong></div>
+            <div><strong>{{ t('Joint-inspected') }}</strong></div>
+            <div><strong>{{ t('25-year workbenches') }}</strong></div>
           </div>
         </div>
       </div>
     </section>
 
-    <section v-if="hasCompanyFacts" class="v-section about-facts" aria-label="Company information">
+    <section v-if="hasCompanyFacts" class="v-section about-facts" :aria-label="t('Company information')">
       <div class="v-container">
-        <span class="v-eyebrow">Company facts</span>
+        <span class="v-eyebrow">{{ t('Company facts') }}</span>
         <dl class="about-facts__grid">
-          <div v-if="company.legalName"><dt>Registered name</dt><dd>{{ company.legalName }}</dd></div>
-          <div v-if="company.foundedYear"><dt>Company incorporated</dt><dd>{{ company.foundedYear }}</dd></div>
-          <div v-if="company.factorySince"><dt>Our own factory since</dt><dd>{{ company.factorySince }}</dd></div>
-          <div v-if="company.markets"><dt>Export markets</dt><dd>{{ company.markets }}</dd></div>
-          <div v-if="company.addressLine"><dt>Registered address</dt><dd>{{ company.addressLine }}</dd></div>
-          <div v-if="company.registrationNo"><dt>Registration no.</dt><dd>{{ company.registrationNo }}</dd></div>
-          <div v-if="company.vatId"><dt>VAT / EORI</dt><dd>{{ company.vatId }}</dd></div>
+          <div v-if="company.legalName"><dt>{{ t('Registered name') }}</dt><dd>{{ company.legalName }}</dd></div>
+          <div v-if="company.foundedYear"><dt>{{ t('Company incorporated') }}</dt><dd>{{ company.foundedYear }}</dd></div>
+          <div v-if="company.factorySince"><dt>{{ t('Our own factory since') }}</dt><dd>{{ company.factorySince }}</dd></div>
+          <div v-if="company.markets"><dt>{{ t('Export markets') }}</dt><dd>{{ company.markets }}</dd></div>
+          <div v-if="company.addressLine"><dt>{{ t('Registered address') }}</dt><dd>{{ company.addressLine }}</dd></div>
+          <div v-if="company.registrationNo"><dt>{{ t('Registration no.') }}</dt><dd>{{ company.registrationNo }}</dd></div>
+          <div v-if="company.vatId"><dt>{{ t('VAT / EORI') }}</dt><dd>{{ company.vatId }}</dd></div>
         </dl>
       </div>
     </section>
@@ -141,8 +130,8 @@ const principles = [
     <section class="about-principles">
       <div class="v-container">
         <div class="about-principles__head">
-          <span class="v-eyebrow">What buyers can expect</span>
-          <h2>Our commitments</h2>
+          <span class="v-eyebrow">{{ t('What buyers can expect') }}</span>
+          <h2>{{ t('Our commitments') }}</h2>
         </div>
         <div class="about-principles__grid">
           <article v-for="item in principles" :key="item.number">
@@ -157,15 +146,15 @@ const principles = [
     <section class="v-section about-next">
       <div class="v-container about-next__inner">
         <div>
-          <span class="v-eyebrow">Start a conversation</span>
-          <h2>Contact us</h2>
+          <span class="v-eyebrow">{{ t('Start a conversation') }}</span>
+          <h2>{{ t('Contact us') }}</h2>
         </div>
         <div>
           <NuxtLink to="/contact" class="v-btn v-btn--primary v-btn--lg">
-            Request pricing &amp; stock <AppIcon name="arrow-right" :size="16" />
+            {{ t('Request pricing & stock') }} <AppIcon name="arrow-right" :size="16" />
           </NuxtLink>
           <NuxtLink to="/trade-terms" class="about-next__contact">
-            Read our trade terms first
+            {{ t('Read our trade terms first') }}
           </NuxtLink>
         </div>
       </div>
