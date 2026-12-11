@@ -247,7 +247,7 @@ if (faqLd.value) {
           </div>
 
           <aside class="dl-buy__aside">
-            <h3>Check compatibility before you order</h3>
+            <h3>Check fitment before ordering</h3>
             <p>
               Fitment can vary by year, trim and market. Share your vehicle details with our team
               if you want a second opinion before ordering.
@@ -340,7 +340,7 @@ if (faqLd.value) {
       <div class="dl-inner">
         <div class="dl-section__head" data-reveal>
           <p class="dl-eyebrow">Detail</p>
-          <h2>Close-up on the engineering</h2>
+          <h2>Product details</h2>
           <p class="dl-lede">
             The hardware decisions behind the specification — not optional extras.
           </p>
@@ -364,7 +364,7 @@ if (faqLd.value) {
       <div class="dl-inner">
         <div class="dl-section__head" data-reveal>
           <p class="dl-eyebrow">Operating envelope</p>
-          <h2>Built to stop before something goes wrong</h2>
+          <h2>Safety and testing</h2>
         </div>
 
         <div class="dl-apps">
@@ -434,7 +434,7 @@ if (faqLd.value) {
       <div class="dl-inner">
         <div class="dl-section__head" data-reveal>
           <p class="dl-eyebrow">Questions</p>
-          <h2>Before you commit</h2>
+          <h2>Frequently asked questions</h2>
         </div>
 
         <div class="dl-faq">
@@ -451,7 +451,7 @@ if (faqLd.value) {
       <div class="dl-inner dl-quote__inner">
         <div class="dl-quote__copy" data-reveal>
           <p class="dl-eyebrow">Request a quote</p>
-          <h2>Need a hand with {{ landing.code }}?</h2>
+          <h2>Request a quote for {{ landing.code }}</h2>
           <p class="dl-quote__lead">
             Send us your vehicle make, model, year and the part you’re considering. We’ll help you
             check the details before you buy.
