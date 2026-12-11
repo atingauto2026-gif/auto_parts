@@ -10,53 +10,58 @@
 
 const config = useRuntimeConfig()
 const route = useRoute()
+const { t, locale } = useI18n()
 const company = config.public.company as Record<string, string>
 const ogImage = `${config.public.siteUrl}/og/og-cover.jpg`
+const localeDate = computed(() => ({ en: 'en-GB', de: 'de-DE', fr: 'fr-FR', it: 'it-IT', es: 'es-ES' })[locale.value] ?? 'en-GB')
 
 const imprintFacts = computed(() => [
-  { label: 'Registered name', value: company?.legalName },
-  { label: 'Registered address', value: company?.addressLine },
-  { label: 'Registration no.', value: company?.registrationNo },
-  { label: 'VAT / EORI', value: company?.vatId },
-  { label: 'Company incorporated', value: company?.foundedYear },
-  { label: 'Our own factory since', value: company?.factorySince },
-  { label: 'Email', value: config.public.email },
-  { label: 'Telephone / WhatsApp', value: config.public.phone },
+  { label: t('Registered name'), value: company?.legalName },
+  { label: t('Registered address'), value: company?.addressLine },
+  { label: t('Registration no.'), value: company?.registrationNo },
+  { label: t('VAT / EORI'), value: company?.vatId },
+  { label: t('Company incorporated'), value: company?.foundedYear },
+  { label: t('Our own factory since'), value: company?.factorySince },
+  { label: t('Email'), value: config.public.email },
+  { label: t('Telephone / WhatsApp'), value: config.public.phone },
 ].filter(item => Boolean(item.value)))
 
-const docs: Record<string, {
+// Legal body paragraphs are intentionally kept in English (the binding source
+// language). Only the interface frame — titles, nav labels, section headings,
+// meta and form labels — is translated.
+const docs = computed<Record<string, {
   navLabel: string
   title: string
   description: string
   sections: Array<{ heading: string; paras: string[] }>
-}> = {
+}>>(() => ({
   privacy: {
-    navLabel: 'Privacy policy',
-    title: 'Privacy policy',
-    description: 'How VAKTRA handles enquiry and business contact data.',
+    navLabel: t('Privacy policy'),
+    title: t('Privacy policy'),
+    description: t('How VAKTRA handles enquiry and business contact data.'),
     sections: [
       {
-        heading: 'What we collect',
+        heading: t('What we collect'),
         paras: [
           'When you send an enquiry through this site, we receive the details you choose to share: your name, business email, company name, country or target market, phone or WhatsApp number, the part numbers you are interested in, and the content of your message.',
           'We do not run advertising trackers on this site. Server logs are kept only for security and availability purposes.',
         ],
       },
       {
-        heading: 'How we use it',
+        heading: t('How we use it'),
         paras: [
           'We use enquiry details for one purpose: to answer your enquiry — checking stock, preparing quotations and corresponding with you about your requirement.',
           'We do not sell or rent your data, and we do not add you to marketing lists without your consent.',
         ],
       },
       {
-        heading: 'Retention and sharing',
+        heading: t('Retention and sharing'),
         paras: [
           'Enquiry details are kept only as long as needed to handle your enquiry and any resulting business. We share data only with the service providers required to operate this site and our order process, and only to the extent necessary.',
         ],
       },
       {
-        heading: 'Your choices',
+        heading: t('Your choices'),
         paras: [
           'You can ask us at any time to confirm, correct or delete the details you have sent us. Use the contact page and we will handle it directly.',
         ],
@@ -64,8 +69,8 @@ const docs: Record<string, {
     ],
   },
   terms: {
-    navLabel: 'Terms of sale',
-    title: 'Terms of sale',
+    navLabel: t('Terms of sale'),
+    title: t('Terms of sale'),
     description: 'The commercial framework for orders placed with VAKTRA.',
     sections: [
       {
@@ -101,14 +106,14 @@ const docs: Record<string, {
     ],
   },
   imprint: {
-    navLabel: 'Imprint',
-    title: 'Imprint',
+    navLabel: t('Imprint'),
+    title: t('Imprint'),
     description: company?.legalName
       ? `Company registration and contact information for ${company.legalName}.`
       : 'Company registration and contact information.',
     sections: [
       {
-        heading: 'Company information',
+        heading: t('Company information'),
         paras: [
           company?.legalName
             ? `This website is operated by ${company.legalName}. The details below identify the business behind it and how to reach us.`
@@ -117,16 +122,16 @@ const docs: Record<string, {
       },
     ],
   },
-}
+}))
 
-const doc = computed(() => docs[String(route.params.slug)] ?? null)
+const doc = computed(() => docs.value[String(route.params.slug)] ?? null)
 
 if (!doc.value) {
   throw createError({ statusCode: 404, statusMessage: 'Page not found' })
 }
 
 const otherDocs = computed(() =>
-  Object.entries(docs)
+  Object.entries(docs.value)
     .filter(([slug]) => slug !== route.params.slug)
     .map(([slug, d]) => ({ slug, navLabel: d.navLabel })),
 )
@@ -149,16 +154,16 @@ useHead({
   <div v-if="doc">
     <section class="pg-hero">
       <div class="v-container">
-        <span class="v-eyebrow">Legal</span>
+        <span class="v-eyebrow">{{ t('Legal') }}</span>
         <h1 class="legal-title">{{ doc.title }}</h1>
-        <p v-if="doc.title === 'Imprint'">Registration and contact details of the business operating this website.</p>
+        <p v-if="route.params.slug === 'imprint'">{{ t('Registration and contact details of the business operating this website.') }}</p>
       </div>
     </section>
 
     <section class="v-section">
       <div class="v-container legal-layout">
         <aside class="legal-nav">
-          <span class="v-eyebrow">Documents</span>
+          <span class="v-eyebrow">{{ t('Documents') }}</span>
           <NuxtLink
             v-for="item in otherDocs"
             :key="item.slug"
@@ -182,8 +187,8 @@ useHead({
             v-if="route.params.slug === 'imprint' && !imprintFacts.length"
             class="legal-note"
           >
-            Company registration details are being finalised. Use the
-            <NuxtLink to="/contact">contact page</NuxtLink> and we will provide full company details with our quotation.
+            {{ t('Company registration details are being finalised.') }} {{ t('Use the') }}
+            <NuxtLink to="/contact">{{ t('contact page') }}</NuxtLink> {{ t('and we will provide full company details with our quotation.') }}
           </p>
 
           <section v-for="section in doc.sections" :key="section.heading" class="legal-section">
@@ -192,8 +197,8 @@ useHead({
           </section>
 
           <p class="legal-footer-note">
-            Last reviewed: {{ new Date().toLocaleDateString('en-GB', { year: 'numeric', month: 'long' }) }}.
-            Questions about this document? <NuxtLink to="/contact">Contact us</NuxtLink>.
+            {{ t('Last reviewed:') }} {{ new Date().toLocaleDateString(localeDate, { year: 'numeric', month: 'long' }) }}.
+            {{ t('Questions about this document?') }} <NuxtLink to="/contact">{{ t('Contact us') }}</NuxtLink>.
           </p>
         </div>
       </div>
