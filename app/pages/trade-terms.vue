@@ -69,7 +69,7 @@ const quotationIncludes = [
     <section class="pg-hero">
       <div class="v-container">
         <span class="v-eyebrow">Trade terms</span>
-        <h1>Terms, stated<br>up front.</h1>
+        <h1>Trade<br>terms.</h1>
         <p>Wholesale buyers should not have to ask for the basics. Here is how we work — and every quotation confirms the details in writing.</p>
       </div>
     </section>
@@ -87,7 +87,7 @@ const quotationIncludes = [
         <div class="tt-quote-note">
           <div class="tt-quote-note__copy">
             <span class="v-eyebrow">Every quotation includes</span>
-            <h2>Nothing hidden,<br>nothing verbal.</h2>
+            <h2>All terms confirmed in writing</h2>
           </div>
           <ul class="tt-quote-note__list">
             <li v-for="item in quotationIncludes" :key="item">
@@ -100,7 +100,7 @@ const quotationIncludes = [
         <div class="tt-export">
           <div class="tt-export__copy">
             <span class="v-eyebrow">Packing &amp; export</span>
-            <h2>Pallet-ready,<br><em>export-grade.</em></h2>
+            <h2>Packing<br><em>and export.</em></h2>
             <p>
               Neutral boxes, barcode labels and your brand if you need it. Palletised and
               shrink-wrapped for sea or air freight — loaded the same way we have loaded
@@ -114,13 +114,13 @@ const quotationIncludes = [
           </div>
           <figure class="tt-export__figure">
             <img src="/factory/export-pallets.webp" alt="Wrapped and palletised export cartons, ready to load" loading="lazy">
-            <figcaption><strong>Wrapped &amp; palletised, ready to load</strong><span>缠膜托盘，随时装柜</span></figcaption>
+            <figcaption><strong>Wrapped &amp; palletised, ready to load</strong></figcaption>
           </figure>
         </div>
 
         <div class="ab-cta tt-cta">
           <span class="v-eyebrow">Next step</span>
-          <h2>Send us your target parts.</h2>
+          <h2>Contact us</h2>
           <p>We will come back with availability, pricing and these terms in writing.</p>
           <div class="ab-cta__actions">
             <NuxtLink to="/contact" class="v-btn v-btn--primary v-btn--lg">

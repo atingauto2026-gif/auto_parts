@@ -123,7 +123,7 @@ useHead({
         <div class="home-section__head">
           <div>
             <p class="home-kicker home-kicker--dark"><span></span>VAKTRA catalogue</p>
-            <h2>Featured components</h2>
+            <h2>Featured products</h2>
           </div>
           <NuxtLink to="/products" class="home-text-link">Browse catalogue <AppIcon name="arrow-right" :size="15" /></NuxtLink>
         </div>
@@ -147,7 +147,7 @@ useHead({
       </div>
       <div class="home-callout__copy">
         <p class="home-kicker"><span></span>Need help identifying a part?</p>
-        <h2>Let’s confirm<br><em>the right part.</em></h2>
+        <h2>Find<br><em>the right part.</em></h2>
         <p>Send us the OE number, factory number or an application photo. Our team will cross-reference the correct component and confirm availability.</p>
         <NuxtLink to="/contact" class="home-button">Request a quotation <AppIcon name="arrow-right" :size="16" /></NuxtLink>
       </div>

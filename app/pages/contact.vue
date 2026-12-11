@@ -31,7 +31,7 @@ useHead({
     <section class="pg-hero">
       <div class="v-container">
         <span class="v-eyebrow">Get in touch</span>
-        <h1>Talk to the<br>export team.</h1>
+        <h1>Contact our<br>export team.</h1>
         <p>Wholesale pricing, stock availability, OE cross-references or samples — send us your part numbers and target volumes. Every enquiry gets a personal reply, not an auto-responder.</p>
       </div>
     </section>
@@ -41,7 +41,7 @@ useHead({
         <aside class="ct-aside" data-reveal="left">
           <span class="v-eyebrow">Direct lines</span>
           <h2 style="margin-top: 12px; font-size: clamp(1.6rem, 3vw, 2.3rem)">
-            Reach us the way you work
+            Contact details
           </h2>
           <p class="ct-aside__sub">
             Business hours and full contact details are confirmed on every quotation. WhatsApp is the fastest channel for stock checks.

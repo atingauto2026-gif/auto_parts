@@ -53,7 +53,7 @@ useHead({
     <section class="pg-hero">
       <div class="v-container">
         <span class="v-eyebrow">Help &amp; support</span>
-        <h1>Procurement support,<br>enquiry to shipment.</h1>
+        <h1>Procurement<br>support.</h1>
         <p>Need a cross-reference checked, a quotation with full terms, or shipping documents prepared? Start here.</p>
       </div>
     </section>
@@ -87,7 +87,7 @@ useHead({
       <div class="v-container">
         <header class="lp-section-head">
           <span class="v-eyebrow">Before you enquire</span>
-          <h2>A few details make quoting faster.</h2>
+          <h2>What to include in your enquiry</h2>
           <p class="v-lead">Include the details below and your first quotation will arrive with complete terms — not a round of follow-up questions.</p>
         </header>
 

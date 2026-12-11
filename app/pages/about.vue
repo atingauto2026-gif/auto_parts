@@ -28,17 +28,17 @@ useHead({
 const principles = [
   {
     number: '01',
-    title: 'Fitment verified first',
+    title: 'Fitment verified',
     text: 'Every part number is cross-checked against OE references and application data before it enters our catalogue. If fitment cannot be verified, we say so.',
   },
   {
     number: '02',
-    title: 'Narrow range, deep stock',
+    title: 'Focused product range',
     text: 'We deliberately focus on a compact range — sensors, switches, solenoid valves and pressure monitoring — so quality control and availability stay in our own hands.',
   },
   {
     number: '03',
-    title: 'Straight answers',
+    title: 'Clear answers',
     text: 'Quotations state MOQ, lead time, packing and Incoterms up front. If a part is not a good match for your programme, we tell you before you order.',
   },
 ]
@@ -49,7 +49,7 @@ const principles = [
     <section class="pg-hero">
       <div class="v-container">
         <span class="v-eyebrow">About VAKTRA</span>
-        <h1>The supplier behind<br>the part number.</h1>
+        <h1>Your automotive<br>sensor supplier.</h1>
         <p>VAKTRA is the export company behind a Wenzhou factory building automotive sensors, switches and control components since 1999 — supplying distributors, importers and workshop chains.</p>
       </div>
     </section>
@@ -58,7 +58,7 @@ const principles = [
       <div class="v-container about-intro">
         <div>
           <span class="v-eyebrow">How we work</span>
-          <h2>A catalogue you can quote from with confidence.</h2>
+          <h2>Our product catalogue</h2>
         </div>
         <div class="about-intro__copy">
           <p>
@@ -81,7 +81,7 @@ const principles = [
       <div class="v-container about-factory__inner">
         <div class="about-factory__copy">
           <span class="v-eyebrow">The factory behind VAKTRA</span>
-          <h2>Machining here <em>since 1999.</em></h2>
+          <h2>Our factory <em>since 1999.</em></h2>
           <p>
             The same workshop floor has been turning out precision components for over 25 years —
             first as an OEM supplier, today also under the VAKTRA name. Machines come and go, but
@@ -95,7 +95,7 @@ const principles = [
         </div>
         <figure class="about-factory__figure">
           <img src="/factory/punch-press.webp" alt="Old press still working in our workshop" loading="lazy">
-          <figcaption><strong>Old mate still working in workshop</strong><span>老师傅还在车间里干活</span></figcaption>
+          <figcaption><strong>Veteran machinist, still on the workshop floor</strong></figcaption>
         </figure>
       </div>
     </section>
@@ -108,16 +108,16 @@ const principles = [
         </figure>
         <div class="about-craft__copy">
           <span class="v-eyebrow">Craftsmanship</span>
-          <h2>Hands finish<br><em>what machines start.</em></h2>
+          <h2>Assembly<br><em>and inspection.</em></h2>
           <p>
             CNC machines cut to tolerance, but a sensor is only as good as the hands that close it.
             Every joint is soldered, every lead dressed, every part looked at — the same way, by the
             same benches, since the first order in 1999. Slow where it matters, fast where it counts.
           </p>
           <div class="about-craft__badges">
-            <div><strong>Hand-assembled</strong><span>手工组装</span></div>
-            <div><strong>Joint-inspected</strong><span>逐点检验</span></div>
-            <div><strong>25-year benches</strong><span>老工位</span></div>
+            <div><strong>Hand-assembled</strong></div>
+            <div><strong>Joint-inspected</strong></div>
+            <div><strong>25-year workbenches</strong></div>
           </div>
         </div>
       </div>
@@ -142,7 +142,7 @@ const principles = [
       <div class="v-container">
         <div class="about-principles__head">
           <span class="v-eyebrow">What buyers can expect</span>
-          <h2>Quoted cleanly.<br>Shipped as agreed.</h2>
+          <h2>Our commitments</h2>
         </div>
         <div class="about-principles__grid">
           <article v-for="item in principles" :key="item.number">
@@ -158,7 +158,7 @@ const principles = [
       <div class="v-container about-next__inner">
         <div>
           <span class="v-eyebrow">Start a conversation</span>
-          <h2>Send us your target parts.</h2>
+          <h2>Contact us</h2>
         </div>
         <div>
           <NuxtLink to="/contact" class="v-btn v-btn--primary v-btn--lg">
