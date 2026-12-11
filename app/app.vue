@@ -2,8 +2,14 @@
 import { theme as antdThemeTools } from 'ant-design-vue'
 
 const { scheme, sync } = useTheme()
+const { locale } = useI18n()
 
 onMounted(sync)
+
+// Keep <html lang> reactive to the selected language (SEO + accessibility).
+useHead({
+  htmlAttrs: { lang: () => locale.value },
+})
 
 // Organization structured data for search engines and AI answer engines.
 // Fields stay empty until real company data is configured — JSON-LD only
@@ -29,7 +35,7 @@ const orgJsonLd = computed(() => {
   if (config.public.whatsapp) org.contactPoint = {
     '@type': 'ContactPoint',
     contactType: 'sales',
-    availableLanguage: ['en'],
+    availableLanguage: ['en', 'de', 'fr', 'it', 'es'],
   }
   return JSON.stringify(org)
 })
