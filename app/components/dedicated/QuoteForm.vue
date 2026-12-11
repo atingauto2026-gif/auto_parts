@@ -5,6 +5,7 @@ const props = defineProps<{
 }>()
 
 const config = useRuntimeConfig()
+const { t } = useI18n()
 
 const form = reactive({
   name: '',
@@ -18,9 +19,9 @@ const form = reactive({
 
 const options = computed(() => [
   props.product,
-  `${props.code} — pricing and lead time`,
-  `${props.code} — demo or site visit`,
-  'Service, parts or warranty',
+  `${props.code} — ${t('pricing and lead time')}`,
+  `${props.code} — ${t('demo or site visit')}`,
+  t('Service, parts or warranty'),
 ])
 
 const sending = ref(false)
@@ -64,46 +65,46 @@ async function submit() {
 <template>
   <div class="dl__quote-form">
     <div v-if="sent" class="dl-form__success" role="status">
-      <strong>Thanks — your enquiry is on its way.</strong>
-      We’ll review your question and get back to you as soon as we can.
+      <strong>{{ t('Thanks — your enquiry is on its way.') }}</strong>
+      {{ t("We'll review your question and get back to you as soon as we can.") }}
     </div>
 
     <form v-else class="dl-form" @submit.prevent="submit">
       <div class="dl-form__row">
         <label>
-          Name
+          {{ t('Name') }}
           <input v-model.trim="form.name" type="text" name="name" autocomplete="name" required>
         </label>
         <label>
-          Email
+          {{ t('Email') }}
           <input v-model.trim="form.email" type="email" name="email" autocomplete="email" required>
         </label>
       </div>
 
       <div class="dl-form__row">
         <label>
-          Phone
+          {{ t('Phone') }}
           <input v-model.trim="form.phone" type="tel" name="phone" autocomplete="tel">
         </label>
         <label>
-          Company
+          {{ t('Company') }}
           <input v-model.trim="form.company" type="text" name="company" autocomplete="organization">
         </label>
       </div>
 
       <div class="dl-form__row">
         <label>
-          Region
+          {{ t('Region') }}
           <input
             v-model.trim="form.region"
             type="text"
             name="region"
             autocomplete="address-level1"
-            placeholder="State or region"
+            :placeholder="t('State or region')"
           >
         </label>
         <label>
-          Interest
+          {{ t('Interest') }}
           <select v-model="form.interest" name="interest">
             <option value="">{{ product }}</option>
             <option v-for="option in options" :key="option" :value="option">{{ option }}</option>
@@ -112,22 +113,22 @@ async function submit() {
       </div>
 
       <label>
-        Message
+        {{ t('Message') }}
         <textarea
           v-model.trim="form.message"
           name="message"
           rows="4"
-          placeholder="Ground conditions, acreage, timeline or access notes"
+          :placeholder="t('Ground conditions, acreage, timeline or access notes')"
         ></textarea>
       </label>
 
       <p class="dl-form__privacy">
-        We use your details only to answer this enquiry. Prefer email?
+        {{ t('We use your details only to answer this enquiry. Prefer email?') }}
         <a :href="`mailto:${config.public.email}`">{{ config.public.email }}</a>
       </p>
 
       <button type="submit" class="dl-form__submit" :disabled="sending">
-        {{ sending ? 'Sending…' : 'Request a quote' }}
+        {{ sending ? t('Sending…') : t('Request a quote') }}
       </button>
 
       <p v-if="error" class="dl-form__status" role="alert">{{ error }}</p>
