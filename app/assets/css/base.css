@@ -370,6 +370,16 @@ h4 {
   border-bottom: 0;
 }
 
+/* Language switcher inside the mobile menu */
+.site-mobile__lang { padding-top: 12px; }
+.site-mobile .lang-switch__trigger {
+  padding: 8px 12px;
+  border: 1px solid var(--v-line);
+  border-radius: 6px;
+  font-size: 13px;
+}
+.site-mobile .lang-switch__menu { right: auto; left: 0; }
+
 .site-mobile-enter-active,
 .site-mobile-leave-active {
   transition: opacity 0.18s ease, transform 0.18s ease;
