@@ -1,7 +1,8 @@
 import { db } from '../utils/supabase'
+import { buildOeIndex } from '../utils/oe'
 
-// Sitemap covers all indexable pages: static pages + legal docs + published products.
-// Product handles are read live from Supabase so new imports appear automatically.
+// Sitemap covers all indexable pages: static pages + legal docs + published
+// products + every OE cross-reference landing page.
 const STATIC_PATHS = [
   '/',
   '/products',
@@ -31,9 +32,24 @@ export default defineEventHandler(async (event) => {
     // Database unreachable — still emit static pages rather than an error page.
   }
 
-  const paths = [...STATIC_PATHS, ...productPaths]
+  // One URL per distinct OE reference (deduplicated, case-insensitive). These
+  // are the long-tail pages buyers search with a part number in hand.
+  let oePaths: string[] = []
+  try {
+    const index = await buildOeIndex(event)
+    oePaths = Array.from(index.keys())
+      .map((oe) => `/oe/${encodeURIComponent(oe)}`)
+  }
+  catch {
+    // OE index unreachable — sitemap still valid without it.
+  }
+
+  const paths = [...STATIC_PATHS, ...productPaths, ...oePaths]
+  const escapeXml = (value: string) => value.replace(/[<>&"']/g, (char) => ({
+    '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;',
+  })[char]!)
   const urls = paths
-    .map(p => `  <url><loc>${base}${p === '/' ? '/' : p}</loc></url>`)
+    .map(p => `  <url><loc>${escapeXml(base + (p === '/' ? '/' : p))}</loc></url>`)
     .join('\n')
 
   setHeader(event, 'content-type', 'application/xml; charset=utf-8')
