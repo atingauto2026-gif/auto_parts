@@ -4,6 +4,7 @@ import type { CatalogCategory, ShopProduct } from '#shared/types'
 const route = useRoute()
 const router = useRouter()
 const config = useRuntimeConfig()
+const { t } = useI18n()
 
 const { data: catalog } = await useFetch<{ source: string; products: ShopProduct[] }>(
   '/api/products',
@@ -17,7 +18,7 @@ const { data: categoryData } = await useFetch<{ categories: CatalogCategory[] }>
 
 const products = computed(() => catalog.value?.products ?? [])
 const categories = computed(() => categoryData.value?.categories ?? [])
-const categoryOptions = computed(() => categories.value.map((item) => ({ label: item.label, value: item.id })))
+const categoryOptions = computed(() => categories.value.map((item) => ({ label: t(item.label), value: item.id })))
 
 
 const activeCategory = computed(() => String(route.query.category ?? ''))
@@ -25,9 +26,10 @@ const activeSearch = computed(() => String(route.query.q ?? '').trim())
 const searchInput = ref(activeSearch.value)
 
 const activeLabel = computed(() => {
-  if (activeSearch.value) return `Search: ${activeSearch.value}`
-  if (!activeCategory.value) return 'All products'
-  return categories.value.find((item) => item.id === activeCategory.value)?.label ?? 'All products'
+  if (activeSearch.value) return t('Search:') + ' ' + activeSearch.value
+  if (!activeCategory.value) return t('All products')
+  const label = categories.value.find((item) => item.id === activeCategory.value)?.label ?? 'All products'
+  return t(label)
 })
 
 const filtered = computed(() => {
@@ -56,17 +58,15 @@ function searchProducts() {
 }
 
 const title = computed(() =>
-  activeCategory.value || activeSearch.value ? `${activeLabel.value} — Products` : 'Products',
+  activeCategory.value || activeSearch.value ? `${activeLabel.value} — ${t('Products')}` : t('Products'),
 )
 
 useSeoMeta({
   // The global titleTemplate in nuxt.config.ts appends " | VAKTRA" — do not add it here again.
   title: () => title.value,
-  description:
-    'Browse VAKTRA automotive sensors, switches, solenoid valves and pressure monitoring components.',
+  description: () => t('Browse VAKTRA automotive sensors, switches, solenoid valves and pressure monitoring components.'),
   ogTitle: () => `${title.value} | VAKTRA`,
-  ogDescription:
-    'OE-referenced sensors and control components for distributors, importers and workshop chains. Request wholesale pricing and fitment data.',
+  ogDescription: () => t('OE-referenced sensors and control components for distributors, importers and workshop chains. Request wholesale pricing and fitment data.'),
   ogType: 'website',
 })
 
@@ -85,16 +85,16 @@ useHead({
   <div>
     <section class="pg-hero">
       <div class="v-container">
-        <span class="v-eyebrow">Auto parts & accessories</span>
+        <span class="v-eyebrow">{{ t('Auto parts & accessories') }}</span>
         <a-typography-title :level="1" class="pg-hero__title">
           {{ activeLabel }}
         </a-typography-title>
         <a-typography-paragraph class="pg-hero__description">
-          Explore our automotive components. Share your vehicle details and target part number so our team can confirm fitment.
+          {{ t('Explore our automotive components. Share your vehicle details and target part number so our team can confirm fitment.') }}
         </a-typography-paragraph>
         <div class="pg-hero__meta">
-          <span>{{ filtered.length }} products</span>
-          <span>Vehicle fitment varies by product</span>
+          <span>{{ filtered.length }} {{ t('products') }}</span>
+          <span>{{ t('Vehicle fitment varies by product') }}</span>
         </div>
       </div>
     </section>
@@ -103,22 +103,22 @@ useHead({
       <div class="v-container">
         <div class="catalogue-controls">
           <form class="catalogue-controls__filter" @submit.prevent="searchProducts">
-            <label class="catalogue-controls__label" for="catalogue-search">Search parts</label>
+            <label class="catalogue-controls__label" for="catalogue-search">{{ t('Search parts') }}</label>
             <a-input-search
               id="catalogue-search"
               v-model:value="searchInput"
-              placeholder="Try “coolant sensor”, “reverse switch” or a part number"
-              enter-button="Search"
+              :placeholder="t('Try “coolant sensor”, “reverse switch” or a part number')"
+              :enter-button="t('Search')"
               @search="searchProducts"
             />
           </form>
           <div class="catalogue-controls__filter">
-            <span class="catalogue-controls__label">Filter by category</span>
+            <span class="catalogue-controls__label">{{ t('Filter by category') }}</span>
             <a-select
               id="catalogue-category"
               :value="activeCategory || undefined"
               :options="categoryOptions"
-              placeholder="All categories"
+              :placeholder="t('All categories')"
               allow-clear
               show-search
               option-filter-prop="label"
@@ -126,7 +126,7 @@ useHead({
               @change="selectCategory(String($event ?? ''))"
             />
           </div>
-          <a-tag color="orange">{{ filtered.length }} {{ filtered.length === 1 ? 'item' : 'items' }}</a-tag>
+          <a-tag color="orange">{{ filtered.length }} {{ filtered.length === 1 ? t('item') : t('items') }}</a-tag>
         </div>
 
 
@@ -135,9 +135,9 @@ useHead({
         </div>
 
         <div v-else class="cart-empty">
-          <a-empty description="Nothing in this category yet" />
-          <p>Try a different search or category, or ask our team for help finding the right fit.</p>
-          <NuxtLink to="/contact" class="v-btn v-btn--primary">Talk to the team</NuxtLink>
+          <a-empty :description="t('Nothing in this category yet')" />
+          <p>{{ t('Try a different search or category, or ask our team for help finding the right fit.') }}</p>
+          <NuxtLink to="/contact" class="v-btn v-btn--primary">{{ t('Talk to the team') }}</NuxtLink>
         </div>
       </div>
     </section>

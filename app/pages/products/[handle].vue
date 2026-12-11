@@ -7,6 +7,7 @@ definePageMeta({
 
 const route = useRoute()
 const config = useRuntimeConfig()
+const { t } = useI18n()
 
 const { data, error } = await useFetch<{
   source: 'supabase'
@@ -15,7 +16,7 @@ const { data, error } = await useFetch<{
 }>(() => `/api/products/${route.params.handle}`, { key: 'product-detail' })
 
 if (error.value || !data.value) {
-  throw createError({ statusCode: 404, statusMessage: 'Product not found' })
+  throw createError({ statusCode: 404, statusMessage: t('Product not found') })
 }
 
 const product = computed(() => data.value!.product)
@@ -48,7 +49,7 @@ const safety = computed(() => landing.value.safety)
 
 const variants = computed(() => product.value.variants)
 const variantOptions = computed(() => variants.value.map((item) => ({
-  label: `${item.title}${item.availableForSale ? '' : ' — unavailable'}`,
+  label: `${item.title}${item.availableForSale ? '' : ` — ${t('unavailable')}`}`,
   value: item.id,
   disabled: !item.availableForSale,
 })))
@@ -59,7 +60,7 @@ const variant = computed(
 const inStock = computed(() => variant.value?.availableForSale ?? product.value.availableForSale)
 
 const whatsappHref = computed(() => {
-  const message = `Hello! I'm interested in the ${landing.value.code} ${landing.value.name}. Could you send me pricing, MOQ and lead time?`
+  const message = `${t("Hello! I'm interested in the")} ${landing.value.code} ${landing.value.name}. ${t('Could you send me pricing, MOQ and lead time?')}`
   return `https://wa.me/${config.public.whatsapp}?text=${encodeURIComponent(message)}`
 })
 
@@ -179,8 +180,8 @@ if (faqLd.value) {
           <p class="dl-hero__summary">{{ landing.lead }}</p>
 
           <div class="dl-hero__actions">
-            <a class="dl-cta" href="#quote">Request a quote</a>
-            <a class="dl-ghost" href="#specs">View specifications</a>
+            <a class="dl-cta" href="#quote">{{ t('Request a quote') }}</a>
+            <a class="dl-ghost" href="#specs">{{ t('View specifications') }}</a>
           </div>
         </div>
 
@@ -198,7 +199,7 @@ if (faqLd.value) {
       <div class="dl-inner">
         <div v-if="overview" class="dl-split">
           <div class="dl-split__copy" data-reveal>
-            <p class="dl-eyebrow">Overview</p>
+            <p class="dl-eyebrow">{{ t('Overview') }}</p>
             <h2>{{ overview.heading }}</h2>
             <p v-for="line in overview.paragraphs" :key="line" class="dl-lede">{{ line }}</p>
           </div>
@@ -222,16 +223,16 @@ if (faqLd.value) {
       <div class="dl-inner">
         <div class="dl-buy" data-reveal>
           <div class="dl-buy__main">
-            <p class="dl-eyebrow" style="margin-bottom: 0">Order</p>
+            <p class="dl-eyebrow" style="margin-bottom: 0">{{ t('Order') }}</p>
 
             <div class="dl-buy__price">
-              <strong>Wholesale pricing on request</strong>
-              <span class="dl-stock-tag">Availability confirmed by enquiry</span>
+              <strong>{{ t('Wholesale pricing on request') }}</strong>
+              <span class="dl-stock-tag">{{ t('Availability confirmed by enquiry') }}</span>
             </div>
 
             <div v-if="variants.length > 1" class="dl-form">
               <label>
-                Configuration
+                {{ t('Configuration') }}
                 <a-select
                   v-model:value="selectedId"
                   :options="variantOptions"
@@ -241,16 +242,15 @@ if (faqLd.value) {
             </div>
 
             <div class="dl-buy__row">
-              <NuxtLink to="#quote" class="dl-cta">Request a quote</NuxtLink>
-              <span class="dl-buy__availability">{{ inStock ? 'Ask us to confirm stock' : 'Check availability' }}</span>
+              <NuxtLink to="#quote" class="dl-cta">{{ t('Request a quote') }}</NuxtLink>
+              <span class="dl-buy__availability">{{ inStock ? t('Ask us to confirm stock') : t('Check availability') }}</span>
             </div>
           </div>
 
           <aside class="dl-buy__aside">
-            <h3>Check fitment before ordering</h3>
+            <h3>{{ t('Check fitment before ordering') }}</h3>
             <p>
-              Fitment can vary by year, trim and market. Share your vehicle details with our team
-              if you want a second opinion before ordering.
+              {{ t('Fitment can vary by year, trim and market. Share your vehicle details with our team if you want a second opinion before ordering.') }}
             </p>
 
             <ul v-if="landing.features.length" class="dl-buy__list">
@@ -262,10 +262,10 @@ if (faqLd.value) {
 
             <a v-if="config.public.whatsapp" :href="whatsappHref" target="_blank" rel="noopener" class="dl-ghost" style="justify-content: center" @click="trackWhatsApp">
               <AppIcon name="whatsapp" :size="16" />
-              Chat on WhatsApp
+              {{ t('Chat on WhatsApp') }}
             </a>
             <NuxtLink v-else to="/contact" class="dl-ghost" style="justify-content: center">
-              Ask about fitment
+              {{ t('Ask about fitment') }}
             </NuxtLink>
           </aside>
         </div>
@@ -281,7 +281,7 @@ if (faqLd.value) {
           </figure>
 
           <div class="dl-stack__copy" data-reveal>
-            <p class="dl-eyebrow">Engineering</p>
+            <p class="dl-eyebrow">{{ t('Engineering') }}</p>
             <h2>{{ engineering.heading }}</h2>
             <p class="dl-lede">{{ engineering.lead }}</p>
 
@@ -303,7 +303,7 @@ if (faqLd.value) {
     <section v-if="performance" class="dl-section">
       <div class="dl-inner">
         <div class="dl-section__head" data-reveal>
-          <p class="dl-eyebrow">Performance</p>
+          <p class="dl-eyebrow">{{ t('Performance') }}</p>
           <h2>{{ performance.heading }}</h2>
           <p class="dl-lede">{{ performance.lead }}</p>
         </div>
@@ -339,10 +339,10 @@ if (faqLd.value) {
     <section v-if="envelope.length" class="dl-section">
       <div class="dl-inner">
         <div class="dl-section__head" data-reveal>
-          <p class="dl-eyebrow">Detail</p>
-          <h2>Product details</h2>
+          <p class="dl-eyebrow">{{ t('Detail') }}</p>
+          <h2>{{ t('Product details') }}</h2>
           <p class="dl-lede">
-            The hardware decisions behind the specification — not optional extras.
+            {{ t('The hardware decisions behind the specification — not optional extras.') }}
           </p>
         </div>
 
@@ -363,8 +363,8 @@ if (faqLd.value) {
     <section v-if="safety.length" class="dl-section dl-section--panel">
       <div class="dl-inner">
         <div class="dl-section__head" data-reveal>
-          <p class="dl-eyebrow">Operating envelope</p>
-          <h2>Safety and testing</h2>
+          <p class="dl-eyebrow">{{ t('Operating envelope') }}</p>
+          <h2>{{ t('Safety and testing') }}</h2>
         </div>
 
         <div class="dl-apps">
@@ -386,8 +386,8 @@ if (faqLd.value) {
     <section v-if="applications.length" class="dl-section">
       <div class="dl-inner">
         <div class="dl-section__head" data-reveal>
-          <p class="dl-eyebrow">Applications</p>
-          <h2>Vehicle applications</h2>
+          <p class="dl-eyebrow">{{ t('Applications') }}</p>
+          <h2>{{ t('Vehicle applications') }}</h2>
         </div>
 
         <div class="dl-apps">
@@ -409,8 +409,8 @@ if (faqLd.value) {
     <section v-if="specs.length" id="specs" class="dl-section dl-anchor">
       <div class="dl-inner">
         <div class="dl-section__head" data-reveal>
-          <p class="dl-eyebrow">Specifications</p>
-          <h2><span class="dl-accent">{{ landing.code }}</span> full specification</h2>
+          <p class="dl-eyebrow">{{ t('Specifications') }}</p>
+          <h2><span class="dl-accent">{{ landing.code }}</span> {{ t('full specification') }}</h2>
         </div>
 
         <div class="dl-spec-groups">
@@ -433,8 +433,8 @@ if (faqLd.value) {
     <section v-if="faq.length" id="faq" class="dl-section dl-section--panel dl-anchor">
       <div class="dl-inner">
         <div class="dl-section__head" data-reveal>
-          <p class="dl-eyebrow">Questions</p>
-          <h2>Frequently asked questions</h2>
+          <p class="dl-eyebrow">{{ t('Questions') }}</p>
+          <h2>{{ t('Frequently asked questions') }}</h2>
         </div>
 
         <div class="dl-faq">
@@ -450,17 +450,16 @@ if (faqLd.value) {
     <section id="quote" class="dl-quote dl-anchor">
       <div class="dl-inner dl-quote__inner">
         <div class="dl-quote__copy" data-reveal>
-          <p class="dl-eyebrow">Request a quote</p>
-          <h2>Request a quote for {{ landing.code }}</h2>
+          <p class="dl-eyebrow">{{ t('Request a quote') }}</p>
+          <h2>{{ t('Request a quote for') }} {{ landing.code }}</h2>
           <p class="dl-quote__lead">
-            Send us your vehicle make, model, year and the part you’re considering. We’ll help you
-            check the details before you buy.
+            {{ t("Send us your vehicle make, model, year and the part you're considering. We'll help you check the details before you buy.") }}
           </p>
 
           <ul class="dl-quote__points">
-            <li>Share your make, model and year</li>
-            <li>Ask about product fitment and installation</li>
-            <li>Get help finding the right category</li>
+            <li>{{ t('Share your make, model and year') }}</li>
+            <li>{{ t('Ask about product fitment and installation') }}</li>
+            <li>{{ t('Get help finding the right category') }}</li>
           </ul>
         </div>
 
