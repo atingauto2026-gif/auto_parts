@@ -27,6 +27,7 @@ const productsOpen = ref(false)
 const dropdown = ref<HTMLElement | null>(null)
 
 const navLinks = [
+  { label: 'Home', to: '/' },
   { label: 'About', to: '/about' },
   { label: 'Trade terms', to: '/trade-terms' },
   { label: 'Support', to: '/support' },
@@ -59,7 +60,7 @@ const accountUrl = computed(() => config.public.storeDomain ? `https://${config.
   <header class="site-header">
     <div class="v-container site-header__inner">
       <NuxtLink to="/" class="site-header__logo" aria-label="VAKTRA home" @click="closeAll">
-        <span class="site-logo-mark">R</span>
+        <span class="site-logo-mark">V</span>
         <span class="site-logo-wordmark">VAKTRA<span>AUTO PARTS & ACCESSORIES</span></span>
       </NuxtLink>
 
