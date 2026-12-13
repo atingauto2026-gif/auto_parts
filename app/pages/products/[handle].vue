@@ -42,8 +42,30 @@ const chartMax = computed(() =>
   Math.max(1, ...(performance.value?.points.map((point) => point.value) ?? [1])),
 )
 
-const envelope = computed(() => landing.value.gallery.slice(0, 4))
+// All product photos live in `galleryImages` (an array of URLs). The old
+// `gallery` field is empty for every SKU, so render the real ones here.
+const galleryImages = computed<string[]>(() => landing.value.galleryImages ?? [])
+const envelope = computed(() => landing.value.gallery?.slice(0, 4) ?? [])
 const safety = computed(() => landing.value.safety)
+
+/* --------- lightbox (click a gallery image to view it full size) --------- */
+const lightboxIndex = ref<number | null>(null)
+const lightboxOpen = computed(() => lightboxIndex.value !== null)
+function openLightbox(index: number) { lightboxIndex.value = index }
+function closeLightbox() { lightboxIndex.value = null }
+function stepLightbox(delta: number) {
+  if (lightboxIndex.value === null) return
+  const n = galleryImages.value.length
+  lightboxIndex.value = (lightboxIndex.value + delta + n) % n
+}
+function onLightboxKey(e: KeyboardEvent) {
+  if (lightboxIndex.value === null) return
+  if (e.key === 'Escape') closeLightbox()
+  else if (e.key === 'ArrowLeft') stepLightbox(-1)
+  else if (e.key === 'ArrowRight') stepLightbox(1)
+}
+onMounted(() => document.addEventListener('keydown', onLightboxKey))
+onBeforeUnmount(() => document.removeEventListener('keydown', onLightboxKey))
 
 /* ------------------------------------------------------------- commerce */
 
@@ -335,26 +357,30 @@ if (faqLd.value) {
       </div>
     </section>
 
-    <!-- 6 · Engineering detail -->
-    <section v-if="envelope.length" class="dl-section">
+    <!-- 6 · Product image gallery -->
+    <section v-if="galleryImages.length" id="gallery" class="dl-section">
       <div class="dl-inner">
         <div class="dl-section__head" data-reveal>
           <p class="dl-eyebrow">{{ t('Detail') }}</p>
-          <h2>{{ t('Product details') }}</h2>
+          <h2>{{ t('Product images') }}</h2>
           <p class="dl-lede">
-            {{ t('The hardware decisions behind the specification — not optional extras.') }}
+            {{ t('View the component from every angle. Click an image to enlarge.') }}
           </p>
         </div>
 
-        <div class="dl-cards">
-          <article v-for="(item, index) in envelope" :key="item.title" class="dl-card" data-reveal>
-            <img :src="item.image" :alt="item.title" loading="lazy">
-            <div class="dl-card__body">
-              <span class="dl-card__index">0{{ index + 1 }}</span>
-              <h3>{{ item.title }}</h3>
-              <p>{{ item.text }}</p>
-            </div>
-          </article>
+        <div class="dl-gallery">
+          <button
+            v-for="(src, index) in galleryImages"
+            :key="src"
+            type="button"
+            class="dl-gallery__item"
+            :aria-label="`${landing.code} — ${t('View larger')}`"
+            data-reveal
+            @click="openLightbox(index)"
+          >
+            <img :src="src" :alt="`${landing.code} ${landing.name} — ${index + 1}`" loading="lazy">
+            <span class="dl-gallery__zoom"><AppIcon name="plus" :size="16" /></span>
+          </button>
         </div>
       </div>
     </section>
@@ -475,5 +501,45 @@ if (faqLd.value) {
         <p v-for="line in notes" :key="line">{{ line }}</p>
       </div>
     </section>
+
+    <!-- 12 · Image lightbox -->
+    <Teleport to="body">
+      <Transition name="dl-lb">
+        <div
+          v-if="lightboxOpen"
+          class="dl-lb"
+          role="dialog"
+          aria-modal="true"
+          :aria-label="t('Product images')"
+          @click.self="closeLightbox"
+        >
+          <button type="button" class="dl-lb__close" :aria-label="t('Close')" @click="closeLightbox">
+            <AppIcon name="close" :size="22" />
+          </button>
+          <button
+            v-if="galleryImages.length > 1"
+            type="button"
+            class="dl-lb__nav dl-lb__nav--prev"
+            :aria-label="t('Previous image')"
+            @click="stepLightbox(-1)"
+          >
+            <AppIcon name="chevron-left" :size="26" />
+          </button>
+          <figure class="dl-lb__figure" @click.self="closeLightbox">
+            <img :src="galleryImages[lightboxIndex]" :alt="`${landing.code} ${landing.name}`">
+            <figcaption>{{ lightboxIndex! + 1 }} / {{ galleryImages.length }}</figcaption>
+          </figure>
+          <button
+            v-if="galleryImages.length > 1"
+            type="button"
+            class="dl-lb__nav dl-lb__nav--next"
+            :aria-label="t('Next image')"
+            @click="stepLightbox(1)"
+          >
+            <AppIcon name="chevron-right" :size="26" />
+          </button>
+        </div>
+      </Transition>
+    </Teleport>
   </div>
 </template>
