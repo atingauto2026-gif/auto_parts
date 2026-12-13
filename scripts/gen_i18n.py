@@ -370,6 +370,12 @@ T = [
 ("Preview catalogue — checkout opens on Shopify once a Storefront API token is configured.", "Katalogvorschau — die Kasse öffnet sich auf Shopify, sobald ein Storefront-API-Token konfiguriert ist.", "Aperçu du catalogue — la commande s'ouvre sur Shopify dès qu'un token API Storefront est configuré.", "Anteprima catalogo — la cassa si apre su Shopify quando è configurato un token API Storefront.", "Vista previa del catálogo — el pago se abre en Shopify cuando se configura un token de API Storefront."),
 ("Shopping cart is no longer available", "Der Warenkorb ist nicht mehr verfügbar", "Le panier n'est plus disponible", "Il carrello non è più disponibile", "El carrito ya no está disponible"),
 ("VAKTRA now handles product enquiries directly. Browse the catalogue or request a quote.", "VAKTRA bearbeitet Produktanfragen jetzt direkt. Durchsuchen Sie den Katalog oder fordern Sie ein Angebot an.", "VAKTRA traite désormais directement les demandes de produits. Parcourez le catalogue ou demandez un devis.", "VAKTRA gestisce ora direttamente le richieste di prodotto. Sfoglia il catalogo o richiedi un preventivo.", "VAKTRA gestiona ahora directamente las consultas de productos. Explore el catálogo o solicite un presupuesto."),
+("Product images", "Produktbilder", "Images du produit", "Immagini del prodotto", "Imágenes del producto"),
+("View the component from every angle. Click an image to enlarge.", "Das Bauteil aus jedem Blickwinkel ansehen. Bild anklicken zum Vergrößern.", "Voir le composant sous tous les angles. Cliquez sur une image pour l'agrandir.", "Visualizza il componente da ogni angolazione. Clicca un'immagine per ingrandirla.", "Vea el componente desde todos los ángulos. Haga clic en una imagen para ampliarla."),
+("Close", "Schließen", "Fermer", "Chiudi", "Cerrar"),
+("Previous image", "Vorheriges Bild", "Image précédente", "Immagine precedente", "Imagen anterior"),
+("Next image", "Nächstes Bild", "Image suivante", "Immagine successiva", "Imagen siguiente"),
+("View larger", "Vergrößern", "Agrandir", "Ingrandisci", "Ampliar"),
 ]
 
 # easy typo guard: the brand must be VAKTRA, never the old storefront name
