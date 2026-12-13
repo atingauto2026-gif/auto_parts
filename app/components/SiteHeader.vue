@@ -2,7 +2,6 @@
 import type { CatalogCategory } from '#shared/types'
 
 const route = useRoute()
-const config = useRuntimeConfig()
 const { t } = useI18n()
 
 const { data: catalog } = await useFetch<{
@@ -26,12 +25,14 @@ const mobileOpen = ref(false)
 const productsOpen = ref(false)
 const dropdown = ref<HTMLElement | null>(null)
 
+// Fixed navigation order: Home, Products (dropdown), Trade terms, Support, Contact, About.
+// IMPORTANT: Do NOT re-add an Account link — permanently removed per user request.
+const homeLink = { label: 'Home', to: '/' }
 const navLinks = [
-  { label: 'Home', to: '/' },
-  { label: 'About', to: '/about' },
   { label: 'Trade terms', to: '/trade-terms' },
   { label: 'Support', to: '/support' },
   { label: 'Contact', to: '/contact' },
+  { label: 'About', to: '/about' },
 ]
 
 function isActive(path: string) {
@@ -52,8 +53,6 @@ function onDocumentClick(event: MouseEvent) {
 onMounted(() => document.addEventListener('click', onDocumentClick))
 onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
 watch(() => route.fullPath, closeAll)
-
-const accountUrl = computed(() => config.public.storeDomain ? `https://${config.public.storeDomain}/account` : '')
 </script>
 
 <template>
@@ -65,6 +64,10 @@ const accountUrl = computed(() => config.public.storeDomain ? `https://${config.
       </NuxtLink>
 
       <nav class="site-header__nav" aria-label="Primary">
+        <NuxtLink :to="homeLink.to" class="site-link" :class="{ 'is-active': isActive(homeLink.to) }">
+          {{ t(homeLink.label) }}
+        </NuxtLink>
+
         <div ref="dropdown" class="site-dropdown">
           <button
             type="button"
@@ -108,8 +111,6 @@ const accountUrl = computed(() => config.public.storeDomain ? `https://${config.
         >
           {{ t(link.label) }}
         </NuxtLink>
-
-        <a v-if="accountUrl" :href="accountUrl" class="site-link">{{ t('Account') }}</a>
       </nav>
 
       <div class="site-header__actions">
@@ -131,6 +132,7 @@ const accountUrl = computed(() => config.public.storeDomain ? `https://${config.
 
   <Transition name="site-mobile">
     <div v-if="mobileOpen" class="site-mobile">
+      <NuxtLink to="/" @click="closeAll">{{ t('Home') }}</NuxtLink>
       <NuxtLink to="/products" @click="closeAll">{{ t('All products') }}</NuxtLink>
       <NuxtLink
         v-for="category in categories"
@@ -143,7 +145,6 @@ const accountUrl = computed(() => config.public.storeDomain ? `https://${config.
       <NuxtLink v-for="link in navLinks" :key="link.to" :to="link.to" @click="closeAll">
         {{ t(link.label) }}
       </NuxtLink>
-      <a v-if="accountUrl" :href="accountUrl">{{ t('Account') }}</a>
       <div class="site-mobile__lang"><LanguageSwitcher /></div>
     </div>
   </Transition>
