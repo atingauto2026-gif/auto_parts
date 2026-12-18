@@ -59,7 +59,9 @@ const orgJsonLd = computed(() => {
     name: 'VAKTRA',
     description: 'Automotive sensors, switches and control components for wholesale buyers.',
     url: config.public.siteUrl,
-    logo: `${config.public.siteUrl}/og/og-cover.jpg`,
+    // Square 512x512 brand logo — preferred by Google Knowledge Panel / brand rich results.
+    logo: `${config.public.siteUrl}/og/logo-square.png`,
+    image: `${config.public.siteUrl}/og/logo-square.png`,
   }
   if (c.legalName) org.legalName = c.legalName
   if (c.foundedYear) org.foundingDate = c.foundedYear
@@ -72,11 +74,40 @@ const orgJsonLd = computed(() => {
     contactType: 'sales',
     availableLanguage: ['en', 'de', 'fr', 'it', 'es'],
   }
+  // sameAs: only emit official profiles that actually exist. Configured via
+  // NUXT_PUBLIC_COMPANY_SAMEAS (comma-separated) — never invent profiles.
+  const sameAsRaw = (config.public as Record<string, unknown>).companySameAs ?? c.sameAs
+  if (typeof sameAsRaw === 'string' && sameAsRaw.trim()) {
+    const urls = sameAsRaw.split(',').map((u) => u.trim()).filter(Boolean)
+    if (urls.length) org.sameAs = urls
+  }
   return JSON.stringify(org)
 })
 
+// WebSite schema: reinforces site/brand entity recognition and enables the
+// sitelinks search box signal. Search target uses the site's own /products?q=.
+const webSiteJsonLd = computed(() => JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'VAKTRA',
+  url: config.public.siteUrl,
+  publisher: { '@type': 'Organization', name: 'VAKTRA' },
+  inLanguage: ['en', 'de', 'fr', 'it', 'es'],
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: {
+      '@type': 'EntryPoint',
+      urlTemplate: `${config.public.siteUrl}/products?q={search_term_string}`,
+    },
+    'query-input': 'required name=search_term_string',
+  },
+}))
+
 useHead({
-  script: [{ type: 'application/ld+json', innerHTML: orgJsonLd }],
+  script: [
+    { type: 'application/ld+json', innerHTML: orgJsonLd },
+    { type: 'application/ld+json', innerHTML: webSiteJsonLd },
+  ],
 })
 
 onMounted(async () => {

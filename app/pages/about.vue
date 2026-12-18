@@ -45,7 +45,7 @@ const principles = computed(() => [
     <section class="pg-hero">
       <div class="v-container">
         <span class="v-eyebrow">{{ t('About VAKTRA') }}</span>
-        <h1>{{ t('Your automotive') }}<br>{{ t('sensor supplier.') }}</h1>
+        <h1>{{ t('Your automotive') }} <br> {{ t('sensor supplier.') }}</h1>
         <p>{{ t('VAKTRA is the export company behind a Wenzhou factory building automotive sensors, switches and control components since 1999 — supplying distributors, importers and workshop chains.') }}</p>
       </div>
     </section>

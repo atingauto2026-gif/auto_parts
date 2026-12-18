@@ -23,6 +23,8 @@ const short = computed(() => {
         v-if="product.featuredImage"
         :src="product.featuredImage.url"
         :alt="product.featuredImage.altText || product.title"
+        width="950"
+        height="960"
         loading="lazy"
       >
       <span v-if="flag" class="v-badge v-badge--solid p-card__flag">{{ flag }}</span>

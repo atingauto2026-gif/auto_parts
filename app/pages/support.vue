@@ -51,7 +51,7 @@ useSeoMeta({
     <section class="pg-hero">
       <div class="v-container">
         <span class="v-eyebrow">{{ t('Help & support') }}</span>
-        <h1>{{ t('Procurement') }}<br>{{ t('support.') }}</h1>
+        <h1>{{ t('Procurement') }} <br> {{ t('support.') }}</h1>
         <p>{{ t('Need a cross-reference checked, a quotation with full terms, or shipping documents prepared? Start here.') }}</p>
       </div>
     </section>

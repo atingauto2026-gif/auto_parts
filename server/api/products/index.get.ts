@@ -1,2 +1,2 @@
 import { listProducts } from '../../utils/catalogService'
-export default defineEventHandler(async(event)=>await listProducts(event))
+export default defineEventHandler(async(event)=>{setHeader(event,'cache-control','public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');return await listProducts(event)})

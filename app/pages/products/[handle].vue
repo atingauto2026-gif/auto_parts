@@ -96,6 +96,19 @@ const absoluteHero = computed(() =>
   heroImage.value.startsWith('http') ? heroImage.value : `${config.public.siteUrl}${heroImage.value}`,
 )
 
+// Every product photo as absolute URLs (hero first, de-duplicated) for the
+// Product structured data — gives Google more image-search entry points.
+const absoluteGallery = computed<string[]>(() => {
+  const urls = galleryImages.value.map((src) =>
+    src.startsWith('http') ? src : `${config.public.siteUrl}${src}`,
+  )
+  return Array.from(new Set([absoluteHero.value, ...urls].filter(Boolean)))
+})
+
+// Intrinsic size of the white-background product photos (used to prevent CLS).
+const IMG_W = 950
+const IMG_H = 960
+
 const metaDescription = computed(() => {
   const text = landing.value.lead || landing.value.tagline
   return text.length > 158 ? `${text.slice(0, 155).trimEnd()}…` : text
@@ -121,7 +134,7 @@ const productLd = computed(() => ({
   '@type': 'Product',
   name: pageTitle.value,
   description: metaDescription.value,
-  image: [absoluteHero.value],
+  image: absoluteGallery.value,
   sku: landing.value.code,
   category: landing.value.categoryLabel,
   brand: { '@type': 'Brand', name: 'VAKTRA' },
@@ -164,16 +177,13 @@ const faqLd = computed(() =>
 
 useHead({
   script: [
-    { type: 'application/ld+json', innerHTML: JSON.stringify(productLd.value) },
-    { type: 'application/ld+json', innerHTML: JSON.stringify(breadcrumbLd.value) },
+    { type: 'application/ld+json', innerHTML: () => JSON.stringify(productLd.value) },
+    { type: 'application/ld+json', innerHTML: () => JSON.stringify(breadcrumbLd.value) },
+    ...(faqLd.value
+      ? [{ type: 'application/ld+json', innerHTML: () => JSON.stringify(faqLd.value) }]
+      : []),
   ],
 })
-
-if (faqLd.value) {
-  useHead({
-    script: [{ type: 'application/ld+json', innerHTML: JSON.stringify(faqLd.value) }],
-  })
-}
 </script>
 
 <template>
@@ -185,6 +195,8 @@ if (faqLd.value) {
         class="dl-hero__media"
         :src="heroImage"
         :alt="`${landing.code} ${landing.name}`"
+        :width="IMG_W"
+        :height="IMG_H"
         fetchpriority="high"
       >
       <div class="dl-hero__shade"></div>
@@ -194,8 +206,7 @@ if (faqLd.value) {
           <p class="dl-hero__eyebrow">{{ landing.categoryLabel }}</p>
 
           <h1>
-            <span class="dl-hero__model">{{ landing.code }}</span>
-            <span>{{ landing.name }}</span>
+            <span class="dl-hero__model">{{ landing.code }}</span> <span>{{ landing.name }}</span>
           </h1>
 
           <p class="dl-hero__summary">{{ landing.lead }}</p>
@@ -377,7 +388,7 @@ if (faqLd.value) {
             data-reveal
             @click="openLightbox(index)"
           >
-            <img :src="src" :alt="`${landing.code} ${landing.name} — ${index + 1}`" loading="lazy">
+            <img :src="src" :alt="`${landing.code} ${landing.name} — ${index + 1}`" :width="IMG_W" :height="IMG_H" loading="lazy">
             <span class="dl-gallery__zoom"><AppIcon name="plus" :size="16" /></span>
           </button>
         </div>

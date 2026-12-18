@@ -61,10 +61,20 @@ export default defineEventHandler(async (event) => {
     '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;',
   })[char]!)
 
+  // lastmod signals page freshness so crawlers re-visit efficiently.
+  // The catalogue table has no per-row timestamp, so product/OE pages use
+  // today's UTC date (stable within a day thanks to the 1h sitemap cache);
+  // static pages use a fixed deployment date as their last change marker.
+  const today = new Date().toISOString().slice(0, 10)
+  const staticLastmod = '2026-12-18'
+  const lastmodFor = (p: string) =>
+    STATIC_PATHS.includes(p) ? staticLastmod : today
+
   // For each neutral path emit one <url> per locale, each listing all locales
   // as hreflang alternates (reciprocal annotation) + an x-default pointing to English.
   const lines: string[] = []
   for (const p of paths) {
+    const lastmod = lastmodFor(p)
     const alternates = LOCALES.map((loc) =>
       `      <xhtml:link rel="alternate" hreflang="${loc}" href="${escapeXml(localizedUrl(base, p, loc))}" />`,
     )
@@ -73,7 +83,7 @@ export default defineEventHandler(async (event) => {
     )
     for (const loc of LOCALES) {
       lines.push(
-        `  <url>\n    <loc>${escapeXml(localizedUrl(base, p, loc))}</loc>\n${alternates.join('\n')}\n  </url>`,
+        `  <url>\n    <loc>${escapeXml(localizedUrl(base, p, loc))}</loc>\n    <lastmod>${lastmod}</lastmod>\n${alternates.join('\n')}\n  </url>`,
       )
     }
   }

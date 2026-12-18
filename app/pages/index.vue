@@ -57,7 +57,7 @@ useSeoMeta({
       <div class="home-hero__shade"></div>
       <div class="home-container home-hero__content">
         <p class="home-kicker"><span></span>{{ t('Coolant temp · Oil pressure · Thermo switches · TPMS') }}</p>
-        <h1>{{ t('Automotive Sensors') }}<br><em>{{ t('& Switches.') }}</em></h1>
+        <h1>{{ t('Automotive Sensors') }} <br><em> {{ t('& Switches.') }}</em></h1>
         <p class="home-hero__text">
           {{ t('Machined and tested in our own workshop since 1999. Search by OE number, get a quote, ship with confidence.') }}
         </p>

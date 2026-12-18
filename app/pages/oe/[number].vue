@@ -49,6 +49,23 @@ const specList = computed(() =>
     .filter(Boolean),
 )
 
+// Data-driven summary: each OE page gets a distinct intro built from its own
+// category, model count, cross-reference count and part number. This reduces
+// template similarity without inventing facts or translating OE data.
+const oeSummary = computed(() => {
+  const name = primary.value?.category || primary.value?.productType || 'automotive component'
+  const models = applicationList.value.length
+  const refs = crossReferences.value.length
+  const part = primary.value?.partNumber
+  const bits = [
+    `This page covers OE ${oe.value} — a ${name.toLowerCase()} supplied by VAKTRA`,
+    part ? `under part number ${part}` : '',
+    models ? `, with fitment data for ${models} vehicle application${models === 1 ? '' : 's'}` : '',
+    refs > 1 ? ` and ${refs} interchangeable OE references` : '',
+  ].filter(Boolean)
+  return `${bits.join('')}. All references are cross-checked by our team — confirm the number on your original part before ordering.`
+})
+
 /* --------------------------------------------------------------------- seo */
 
 const absoluteHero = computed(() => {
@@ -210,6 +227,8 @@ function trackQuote() {
     <section class="v-section">
       <div class="v-container oe-layout">
         <div class="oe-main">
+          <div class="oe-summary">{{ oeSummary }}</div>
+
           <div v-if="primary" class="oe-product">
             <img
               v-if="primary.image"
@@ -267,6 +286,15 @@ function trackQuote() {
               </li>
             </ul>
           </div>
+
+          <div class="oe-block oe-how">
+            <h2>How to confirm fitment for OE {{ oe }}</h2>
+            <ol class="oe-steps">
+              <li>Read the original number stamped on your existing part and compare it with {{ oe }} above.</li>
+              <li>Check the interchangeable references in the cross-reference table — suppliers often use different codes for the same component.</li>
+              <li>Send us the number plus your vehicle make, model and year; our team confirms compatibility before you order.</li>
+            </ol>
+          </div>
         </div>
 
         <aside class="oe-aside">
@@ -312,8 +340,12 @@ function trackQuote() {
 .oe-product__body p { margin: 0 0 10px; color: var(--v-ink-soft); font-size: 0.95rem; }
 .oe-label { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--v-accent); }
 .oe-link { font-size: 13px; font-weight: 600; color: var(--v-accent); }
+.oe-summary { padding: 18px 22px; margin-bottom: 26px; border-left: 3px solid var(--v-accent); background: var(--v-surface); border-radius: 0 var(--v-radius) var(--v-radius) 0; font-size: 0.98rem; line-height: 1.7; color: var(--v-ink-soft); }
 .oe-block { margin-top: 40px; }
 .oe-block h2 { font-size: clamp(1.3rem, 2.4vw, 1.8rem); letter-spacing: -0.02em; }
+.oe-steps { margin: 14px 0 0; padding-left: 22px; display: grid; gap: 10px; }
+.oe-steps li { padding-left: 4px; font-size: 0.95rem; line-height: 1.65; color: var(--v-ink); }
+.oe-steps li::marker { color: var(--v-accent); font-weight: 700; }
 .oe-note { margin: 8px 0 14px; color: var(--v-ink-faint); font-size: 0.9rem; }
 .oe-apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 20px; margin: 0; padding: 0; list-style: none; }
 .oe-apps li { padding-left: 18px; position: relative; font-size: 0.95rem; color: var(--v-ink); }

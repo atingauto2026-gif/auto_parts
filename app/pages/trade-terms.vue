@@ -65,7 +65,7 @@ const quotationIncludes = computed(() => [
     <section class="pg-hero">
       <div class="v-container">
         <span class="v-eyebrow">{{ t('Trade terms') }}</span>
-        <h1>{{ t('Trade') }}<br>{{ t('terms.') }}</h1>
+        <h1>{{ t('Trade') }} <br> {{ t('terms.') }}</h1>
         <p>{{ t('Wholesale buyers should not have to ask for the basics. Here is how we work — and every quotation confirms the details in writing.') }}</p>
       </div>
     </section>
