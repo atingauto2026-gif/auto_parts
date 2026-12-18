@@ -10,7 +10,7 @@
 
 const config = useRuntimeConfig()
 const route = useRoute()
-const { t, locale } = useI18n()
+const { t, locale, lp } = useI18n()
 const company = config.public.company as Record<string, string>
 const ogImage = `${config.public.siteUrl}/og/og-cover.jpg`
 const localeDate = computed(() => ({ en: 'en-GB', de: 'de-DE', fr: 'fr-FR', it: 'it-IT', es: 'es-ES' })[locale.value] ?? 'en-GB')
@@ -145,9 +145,7 @@ useSeoMeta({
   ogImage,
 })
 
-useHead({
-  link: [{ rel: 'canonical', href: `${config.public.siteUrl}/legal/${route.params.slug}` }],
-})
+// canonical is generated globally in app.vue (with locale prefix)
 </script>
 
 <template>
@@ -167,7 +165,7 @@ useHead({
           <NuxtLink
             v-for="item in otherDocs"
             :key="item.slug"
-            :to="`/legal/${item.slug}`"
+            :to="lp(`/legal/${item.slug}`)"
             class="legal-nav__link"
           >
             {{ item.navLabel }}
@@ -188,7 +186,7 @@ useHead({
             class="legal-note"
           >
             {{ t('Company registration details are being finalised.') }} {{ t('Use the') }}
-            <NuxtLink to="/contact">{{ t('contact page') }}</NuxtLink> {{ t('and we will provide full company details with our quotation.') }}
+            <NuxtLink :to="lp('/contact')">{{ t('contact page') }}</NuxtLink> {{ t('and we will provide full company details with our quotation.') }}
           </p>
 
           <section v-for="section in doc.sections" :key="section.heading" class="legal-section">
@@ -198,7 +196,7 @@ useHead({
 
           <p class="legal-footer-note">
             {{ t('Last reviewed:') }} {{ new Date().toLocaleDateString(localeDate, { year: 'numeric', month: 'long' }) }}.
-            {{ t('Questions about this document?') }} <NuxtLink to="/contact">{{ t('Contact us') }}</NuxtLink>.
+            {{ t('Questions about this document?') }} <NuxtLink :to="lp('/contact')">{{ t('Contact us') }}</NuxtLink>.
           </p>
         </div>
       </div>
