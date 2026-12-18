@@ -4,6 +4,52 @@ const { t, lp } = useI18n()
 
 const ogImage = `${config.public.siteUrl}/og/og-cover.jpg`
 
+// Procurement FAQ — rendered as visible Q&A text and emitted as FAQPage schema.
+// Answers are general company/trade policy (not product data), kept concise and
+// factual so answer engines can quote them directly.
+const faqList = [
+  {
+    q: 'What is the minimum order quantity (MOQ)?',
+    a: 'MOQ is confirmed per part number on the quotation. Trial orders are welcome — tell us the part, your target quantity and destination market, and we will confirm what is possible.',
+  },
+  {
+    q: 'How do I confirm that a part fits my vehicle?',
+    a: 'Send us the OE number stamped on your original part, or a photo of the part and connector, plus your vehicle make, model and year. Our team cross-checks the reference and confirms fitment before you order.',
+  },
+  {
+    q: 'Can I get a sample before placing a volume order?',
+    a: 'Yes. Samples are available for fitment verification. Mention the part number and your intended volume in your enquiry and we will include sample options in the quotation.',
+  },
+  {
+    q: 'What trade terms and shipping documents do you provide?',
+    a: 'We quote on the Incoterms that suit your logistics — typically FOB from a major Chinese port, with CIF or EXW on request. Commercial invoice, packing list and certificate of origin are prepared with every order.',
+  },
+  {
+    q: 'What packaging can you supply?',
+    a: 'Standard neutral white-box packing, VAKTRA-branded packing and fully customized OEM packaging are available for volume orders. Every box carries an SKU and OE-number barcode label.',
+  },
+  {
+    q: 'How quickly will I receive a quotation?',
+    a: 'Email sales@vaktraparts.com with your part numbers and volumes and we will reply with a written quotation, including pricing, MOQ, lead time and warranty terms, within 24 hours.',
+  },
+]
+
+const faqLd = computed(() => ({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqList.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+}))
+
+useHead({
+  script: [
+    { type: 'application/ld+json', innerHTML: () => JSON.stringify(faqLd.value) },
+  ],
+})
+
 const channels = computed(() => [
   ...(config.public.email
     ? [{
@@ -118,6 +164,28 @@ useSeoMeta({
             <NuxtLink :to="lp('/trade-terms')" class="v-btn v-btn--outline v-btn--lg">{{ t('Read trade terms') }}</NuxtLink>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="v-section sp-faq-section">
+      <div class="v-container">
+        <header class="lp-section-head">
+          <span class="v-eyebrow">{{ t('Questions') }}</span>
+          <h2>{{ t('Frequently asked questions') }}</h2>
+          <p class="v-lead">{{ t('Quick answers to the questions wholesale buyers ask us most.') }}</p>
+        </header>
+
+        <div class="sp-faq">
+          <details v-for="item in faqList" :key="item.q" class="sp-faq__item">
+            <summary>{{ item.q }}</summary>
+            <p class="sp-faq__answer">{{ item.a }}</p>
+          </details>
+        </div>
+
+        <p class="sp-faq__foot">
+          {{ t('Still need help?') }}
+          <NuxtLink :to="lp('/contact')">{{ t('Contact us') }} →</NuxtLink>
+        </p>
       </div>
     </section>
   </div>
