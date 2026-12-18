@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const config = useRuntimeConfig()
-const { t } = useI18n()
+const { t, lp } = useI18n()
 
 const ogImage = `${config.public.siteUrl}/og/og-cover.jpg`
 
@@ -43,9 +43,7 @@ useSeoMeta({
   ogImage,
 })
 
-useHead({
-  link: [{ rel: 'canonical', href: `${config.public.siteUrl}/support` }],
-})
+// canonical is generated globally in app.vue (with locale prefix)
 </script>
 
 <template>
@@ -78,7 +76,7 @@ useHead({
         <div v-else class="cart-empty">
           <h2>{{ t('Direct contact details are being finalised') }}</h2>
           <p>{{ t('Use the enquiry form — it reaches the same export team.') }}</p>
-          <NuxtLink to="/contact" class="v-btn v-btn--primary">{{ t('Contact us') }}</NuxtLink>
+          <NuxtLink :to="lp('/contact')" class="v-btn v-btn--primary">{{ t('Contact us') }}</NuxtLink>
         </div>
       </div>
     </section>
@@ -114,10 +112,10 @@ useHead({
           <h2>{{ t('Send your part numbers.') }}</h2>
           <p>{{ t('We will come back with availability, pricing and full trade terms.') }}</p>
           <div class="ab-cta__actions">
-            <NuxtLink to="/contact" class="v-btn v-btn--primary v-btn--lg">
+            <NuxtLink :to="lp('/contact')" class="v-btn v-btn--primary v-btn--lg">
               {{ t('Send an enquiry') }} <AppIcon name="arrow-right" :size="16" />
             </NuxtLink>
-            <NuxtLink to="/trade-terms" class="v-btn v-btn--outline v-btn--lg">{{ t('Read trade terms') }}</NuxtLink>
+            <NuxtLink :to="lp('/trade-terms')" class="v-btn v-btn--outline v-btn--lg">{{ t('Read trade terms') }}</NuxtLink>
           </div>
         </div>
       </div>

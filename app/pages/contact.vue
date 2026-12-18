@@ -20,9 +20,7 @@ useSeoMeta({
   ogImage,
 })
 
-useHead({
-  link: [{ rel: 'canonical', href: `${config.public.siteUrl}/contact` }],
-})
+// canonical is generated globally in app.vue (with locale prefix)
 </script>
 
 <template>

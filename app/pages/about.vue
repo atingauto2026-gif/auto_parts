@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const config = useRuntimeConfig()
-const { t } = useI18n()
+const { t, lp } = useI18n()
 const company = config.public.company as Record<string, string>
 const hasCompanyFacts = computed(() =>
   Boolean(
@@ -20,10 +20,7 @@ useSeoMeta({
   ogImage,
 })
 
-useHead({
-  link: [{ rel: 'canonical', href: `${config.public.siteUrl}/about` }],
-})
-
+// canonical is generated globally in app.vue (with locale prefix)
 const principles = computed(() => [
   {
     number: '01',
@@ -150,10 +147,10 @@ const principles = computed(() => [
           <h2>{{ t('Contact us') }}</h2>
         </div>
         <div>
-          <NuxtLink to="/contact" class="v-btn v-btn--primary v-btn--lg">
+          <NuxtLink :to="lp('/contact')" class="v-btn v-btn--primary v-btn--lg">
             {{ t('Request pricing & stock') }} <AppIcon name="arrow-right" :size="16" />
           </NuxtLink>
-          <NuxtLink to="/trade-terms" class="about-next__contact">
+          <NuxtLink :to="lp('/trade-terms')" class="about-next__contact">
             {{ t('Read our trade terms first') }}
           </NuxtLink>
         </div>

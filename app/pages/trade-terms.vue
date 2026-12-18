@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const config = useRuntimeConfig()
-const { t } = useI18n()
+const { t, lp } = useI18n()
 const trade = config.public.trade as Record<string, string>
 
 const ogImage = `${config.public.siteUrl}/og/og-cover.jpg`
@@ -14,10 +14,7 @@ useSeoMeta({
   ogImage,
 })
 
-useHead({
-  link: [{ rel: 'canonical', href: `${config.public.siteUrl}/trade-terms` }],
-})
-
+// canonical is generated globally in app.vue (with locale prefix)
 // Filled values come from nuxt.config.ts runtimeConfig.public.trade;
 // empty values fall back to honest, non-invented wording.
 const blocks = computed(() => [
@@ -120,10 +117,10 @@ const quotationIncludes = computed(() => [
           <h2>{{ t('Contact us') }}</h2>
           <p>{{ t('We will come back with availability, pricing and these terms in writing.') }}</p>
           <div class="ab-cta__actions">
-            <NuxtLink to="/contact" class="v-btn v-btn--primary v-btn--lg">
+            <NuxtLink :to="lp('/contact')" class="v-btn v-btn--primary v-btn--lg">
               {{ t('Request a quotation') }} <AppIcon name="arrow-right" :size="16" />
             </NuxtLink>
-            <NuxtLink to="/products" class="v-btn v-btn--outline v-btn--lg">{{ t('Browse the catalogue') }}</NuxtLink>
+            <NuxtLink :to="lp('/products')" class="v-btn v-btn--outline v-btn--lg">{{ t('Browse the catalogue') }}</NuxtLink>
           </div>
         </div>
       </div>

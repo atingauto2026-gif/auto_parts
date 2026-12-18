@@ -3,7 +3,7 @@ import type { CatalogCategory, ShopProduct } from '#shared/types'
 
 const config = useRuntimeConfig()
 const router = useRouter()
-const { t } = useI18n()
+const { t, lp } = useI18n()
 const search = ref('')
 
 const { data: catalog } = await useFetch<{
@@ -24,7 +24,7 @@ const featured = computed(() =>
 
 function findParts() {
   const query = search.value.trim()
-  router.push({ path: '/products', query: query ? { q: query } : {} })
+  router.push({ path: lp('/products'), query: query ? { q: query } : {} })
 }
 
 useSeoMeta({
@@ -36,9 +36,7 @@ useSeoMeta({
   ogImage: `${config.public.siteUrl}/og/og-cover.jpg`,
 })
 
-useHead({
-  link: [{ rel: 'canonical', href: `${config.public.siteUrl}/` }],
-})
+// canonical is generated globally in app.vue (with locale prefix)
 </script>
 
 <template>
@@ -77,7 +75,7 @@ useHead({
           </button>
         </form>
         <div class="home-hero__links">
-          <NuxtLink to="/products">{{ t('Explore components') }} <AppIcon name="arrow-right" :size="14" /></NuxtLink>
+          <NuxtLink :to="lp('/products')">{{ t('Explore components') }} <AppIcon name="arrow-right" :size="14" /></NuxtLink>
           <span>{{ t('Popular: Coolant sensors · Solenoid valves · TPMS') }}</span>
         </div>
       </div>
@@ -99,13 +97,13 @@ useHead({
             <p class="home-kicker home-kicker--dark"><span></span>{{ t('Our product range') }}</p>
             <h2>{{ t('Explore product categories') }}</h2>
           </div>
-          <NuxtLink to="/products" class="home-text-link">{{ t('Browse categories') }} <AppIcon name="arrow-right" :size="15" /></NuxtLink>
+          <NuxtLink :to="lp('/products')" class="home-text-link">{{ t('Browse categories') }} <AppIcon name="arrow-right" :size="15" /></NuxtLink>
         </div>
         <div class="home-category-grid">
           <NuxtLink
             v-for="(category, index) in categories"
             :key="category.id"
-            :to="`/products?category=${category.id}`"
+            :to="lp(`/products?category=${category.id}`)"
             class="home-category"
           >
             <img :src="category.image" :alt="t(category.label)" loading="lazy">
@@ -124,14 +122,14 @@ useHead({
             <p class="home-kicker home-kicker--dark"><span></span>{{ t('VAKTRA catalogue') }}</p>
             <h2>{{ t('Featured products') }}</h2>
           </div>
-          <NuxtLink to="/products" class="home-text-link">{{ t('Browse catalogue') }} <AppIcon name="arrow-right" :size="15" /></NuxtLink>
+          <NuxtLink :to="lp('/products')" class="home-text-link">{{ t('Browse catalogue') }} <AppIcon name="arrow-right" :size="15" /></NuxtLink>
         </div>
         <div v-if="featured.length" class="p-grid home-product-grid">
           <ProductCard v-for="product in featured" :key="product.id" :product="product" />
         </div>
         <div v-else class="home-empty">
           <p>{{ t('Our specialist catalogue is being prepared. Contact our team for availability, MOQ and OE reference support.') }}</p>
-          <NuxtLink to="/products" class="home-text-link">{{ t('Browse all parts') }} <AppIcon name="arrow-right" :size="15" /></NuxtLink>
+          <NuxtLink :to="lp('/products')" class="home-text-link">{{ t('Browse all parts') }} <AppIcon name="arrow-right" :size="15" /></NuxtLink>
         </div>
       </div>
     </section>
@@ -148,14 +146,14 @@ useHead({
         <p class="home-kicker"><span></span>{{ t('Need help identifying a part?') }}</p>
         <h2>{{ t('Find') }}<br><em>{{ t('the right part.') }}</em></h2>
         <p>{{ t('Send us the OE number, factory number or an application photo. Our team will cross-reference the correct component and confirm availability.') }}</p>
-        <NuxtLink to="/contact" class="home-button">{{ t('Request a quotation') }} <AppIcon name="arrow-right" :size="16" /></NuxtLink>
+        <NuxtLink :to="lp('/contact')" class="home-button">{{ t('Request a quotation') }} <AppIcon name="arrow-right" :size="16" /></NuxtLink>
       </div>
     </section>
 
     <section class="home-bottom">
       <div class="home-container home-bottom__inner">
         <div><span>{{ t('PRECISION PARTS.') }}</span><span>{{ t('BUILT TO PERFORM.') }}</span></div>
-        <NuxtLink to="/products" class="home-bottom__link">{{ t('Request a product quote') }} <AppIcon name="arrow-right" :size="16" /></NuxtLink>
+        <NuxtLink :to="lp('/products')" class="home-bottom__link">{{ t('Request a product quote') }} <AppIcon name="arrow-right" :size="16" /></NuxtLink>
       </div>
     </section>
   </div>
