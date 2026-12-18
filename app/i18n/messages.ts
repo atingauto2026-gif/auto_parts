@@ -353,6 +353,9 @@ export const messages: Record<Exclude<Locale, 'en'>, Record<string, string>> = {
     "Previous image": "Vorheriges Bild",
     "Next image": "Nächstes Bild",
     "View larger": "Vergrößern",
+    "Quick answer": "Kurze Antwort",
+    "Still need help?": "Noch Hilfe nötig?",
+    "Quick answers to the questions wholesale buyers ask us most.": "Kurze Antworten auf die Fragen, die Großhandelskäufer uns am häufigsten stellen.",
   },
   fr: {
     "Products": "Produits",
@@ -696,6 +699,9 @@ export const messages: Record<Exclude<Locale, 'en'>, Record<string, string>> = {
     "Previous image": "Image précédente",
     "Next image": "Image suivante",
     "View larger": "Agrandir",
+    "Quick answer": "Réponse rapide",
+    "Still need help?": "Besoin d'aide ?",
+    "Quick answers to the questions wholesale buyers ask us most.": "Réponses rapides aux questions que les acheteurs en gros nous posent le plus.",
   },
   it: {
     "Products": "Prodotti",
@@ -1039,6 +1045,9 @@ export const messages: Record<Exclude<Locale, 'en'>, Record<string, string>> = {
     "Previous image": "Immagine precedente",
     "Next image": "Immagine successiva",
     "View larger": "Ingrandisci",
+    "Quick answer": "Risposta rapida",
+    "Still need help?": "Hai ancora bisogno di aiuto?",
+    "Quick answers to the questions wholesale buyers ask us most.": "Risposte rapide alle domande che gli acquirenti all'ingrosso ci pongono più spesso.",
   },
   es: {
     "Products": "Productos",
@@ -1382,5 +1391,8 @@ export const messages: Record<Exclude<Locale, 'en'>, Record<string, string>> = {
     "Previous image": "Imagen anterior",
     "Next image": "Imagen siguiente",
     "View larger": "Ampliar",
+    "Quick answer": "Respuesta rápida",
+    "Still need help?": "¿Necesita más ayuda?",
+    "Quick answers to the questions wholesale buyers ask us most.": "Respuestas rápidas a las preguntas que más nos hacen los compradores mayoristas.",
   },
 }
