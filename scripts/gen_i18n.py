@@ -376,6 +376,11 @@ T = [
 ("Previous image", "Vorheriges Bild", "Image précédente", "Immagine precedente", "Imagen anterior"),
 ("Next image", "Nächstes Bild", "Image suivante", "Immagine successiva", "Imagen siguiente"),
 ("View larger", "Vergrößern", "Agrandir", "Ingrandisci", "Ampliar"),
+
+# ---------------- AI-friendly direct answers / FAQ (2026-12-18) ----------------
+("Quick answer", "Kurze Antwort", "Réponse rapide", "Risposta rapida", "Respuesta rápida"),
+("Still need help?", "Noch Hilfe nötig?", "Besoin d'aide ?", "Hai ancora bisogno di aiuto?", "¿Necesita más ayuda?"),
+("Quick answers to the questions wholesale buyers ask us most.", "Kurze Antworten auf die Fragen, die Großhandelskäufer uns am häufigsten stellen.", "Réponses rapides aux questions que les acheteurs en gros nous posent le plus.", "Risposte rapide alle domande che gli acquirenti all'ingrosso ci pongono più spesso.", "Respuestas rápidas a las preguntas que más nos hacen los compradores mayoristas."),
 ]
 
 # easy typo guard: the brand must be VAKTRA, never the old storefront name
