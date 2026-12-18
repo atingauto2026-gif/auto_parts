@@ -19,7 +19,7 @@ definePageMeta({ key: (route) => route.fullPath })
 
 const route = useRoute()
 const config = useRuntimeConfig()
-const { lp } = useI18n()
+const { lp, t } = useI18n()
 
 const { data: oeData } = await useFetch<OeResult>(
   () => `/api/oe/${encodeURIComponent(String(route.params.number ?? ''))}`,
@@ -117,39 +117,39 @@ const productLd = computed(() => ({
   },
 }))
 
+// One source of truth: these Q&As are rendered as visible text AND emitted as
+// FAQPage structured data, so the rendered page and the schema always agree.
+const faqList = computed(() => [
+  {
+    q: `What does OE ${oe.value} fit?`,
+    a: applicationList.value.length
+      ? `OE ${oe.value} is referenced for ${applicationList.value.join('; ')}. Confirm fitment against your vehicle's OE number before ordering.`
+      : `OE ${oe.value} is a cross-referenced automotive component. Send us your vehicle details and we will confirm fitment.`,
+  },
+  {
+    q: `What does OE ${oe.value} cross-reference to?`,
+    a: crossReferences.value.length > 1
+      ? `OE ${oe.value} is interchangeable with ${crossReferences.value.slice(1).join(', ')}. The VAKTRA part number is ${primary.value?.partNumber || 'available on request'}.`
+      : `Contact us with OE ${oe.value} and we will confirm the exact interchangeable references and VAKTRA part number.`,
+  },
+  {
+    q: `Can I buy OE ${oe.value} wholesale?`,
+    a: `Yes. VAKTRA supplies OE ${oe.value} replacements to distributors, importers and workshop chains. Use the quote links on this page to request pricing, MOQ, lead time and samples.`,
+  },
+  {
+    q: `How do I confirm that OE ${oe.value} is right for my vehicle?`,
+    a: `Read the number stamped on your existing part and compare it with ${oe.value} above, check the interchangeable references in the table, then send us the number plus your vehicle make, model and year. Our team confirms compatibility before you order.`,
+  },
+])
+
 const faqLd = computed(() => ({
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: [
-    {
-      '@type': 'Question',
-      name: `What does OE ${oe.value} fit?`,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: applicationList.value.length
-          ? `OE ${oe.value} is referenced for ${applicationList.value.join('; ')}. Confirm fitment against your vehicle's OE number before ordering.`
-          : `OE ${oe.value} is a cross-referenced automotive component. Send us your vehicle details and we will confirm fitment.`,
-      },
-    },
-    {
-      '@type': 'Question',
-      name: `What does OE ${oe.value} cross-reference to?`,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: crossReferences.value.length > 1
-          ? `OE ${oe.value} is interchangeable with ${crossReferences.value.slice(1).join(', ')}. The VAKTRA part number is ${primary.value?.partNumber || 'available on request'}.`
-          : `Contact us with OE ${oe.value} and we will confirm the exact interchangeable references and VAKTRA part number.`,
-      },
-    },
-    {
-      '@type': 'Question',
-      name: `Can I buy OE ${oe.value} wholesale?`,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: `Yes. VAKTRA supplies OE ${oe.value} replacements to distributors, importers and workshop chains. Use the quote links on this page to request pricing, MOQ, lead time and samples.`,
-      },
-    },
-  ],
+  mainEntity: faqList.value.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
 }))
 
 const breadcrumbLd = computed(() => ({
@@ -227,7 +227,10 @@ function trackQuote() {
     <section class="v-section">
       <div class="v-container oe-layout">
         <div class="oe-main">
-          <div class="oe-summary">{{ oeSummary }}</div>
+          <div class="oe-quick-answer">
+            <span class="oe-quick-answer__label">{{ t('Quick answer') }}</span>
+            <p>{{ oeSummary }}</p>
+          </div>
 
           <div v-if="primary" class="oe-product">
             <img
@@ -295,6 +298,14 @@ function trackQuote() {
               <li>Send us the number plus your vehicle make, model and year; our team confirms compatibility before you order.</li>
             </ol>
           </div>
+
+          <div class="oe-block oe-faq">
+            <h2>{{ t('Frequently asked questions') }}</h2>
+            <details v-for="item in faqList" :key="item.q" class="oe-faq__item">
+              <summary>{{ item.q }}</summary>
+              <p class="oe-faq__answer">{{ item.a }}</p>
+            </details>
+          </div>
         </div>
 
         <aside class="oe-aside">
@@ -341,6 +352,15 @@ function trackQuote() {
 .oe-label { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--v-accent); }
 .oe-link { font-size: 13px; font-weight: 600; color: var(--v-accent); }
 .oe-summary { padding: 18px 22px; margin-bottom: 26px; border-left: 3px solid var(--v-accent); background: var(--v-surface); border-radius: 0 var(--v-radius) var(--v-radius) 0; font-size: 0.98rem; line-height: 1.7; color: var(--v-ink-soft); }
+.oe-quick-answer { padding: 16px 22px; margin-bottom: 26px; border: 1px solid var(--v-accent); border-radius: var(--v-radius-lg); background: var(--v-surface); }
+.oe-quick-answer__label { display: inline-block; margin-bottom: 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--v-accent); }
+.oe-quick-answer p { margin: 0; font-size: 0.98rem; line-height: 1.7; color: var(--v-ink); }
+.oe-faq__item { padding: 14px 0; border-bottom: 1px solid var(--v-line); }
+.oe-faq__item summary { font-size: 1rem; font-weight: 600; cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.oe-faq__item summary::-webkit-details-marker { display: none; }
+.oe-faq__item summary::after { content: "+"; flex: none; color: var(--v-accent); font-size: 20px; font-weight: 300; }
+.oe-faq__item[open] summary::after { transform: rotate(45deg); }
+.oe-faq__answer { margin: 12px 0 0; font-size: 0.94rem; line-height: 1.7; color: var(--v-ink-soft); }
 .oe-block { margin-top: 40px; }
 .oe-block h2 { font-size: clamp(1.3rem, 2.4vw, 1.8rem); letter-spacing: -0.02em; }
 .oe-steps { margin: 14px 0 0; padding-left: 22px; display: grid; gap: 10px; }
