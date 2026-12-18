@@ -19,20 +19,21 @@ definePageMeta({ key: (route) => route.fullPath })
 
 const route = useRoute()
 const config = useRuntimeConfig()
+const { lp } = useI18n()
 
-const { data, error } = await useFetch<OeResult>(
+const { data: oeData } = await useFetch<OeResult>(
   () => `/api/oe/${encodeURIComponent(String(route.params.number ?? ''))}`,
-  { key: 'oe-detail' },
+  { key: `oe-detail-${String(route.params.number ?? '')}` },
 )
 
-if (error.value || !data.value) {
+if (!oeData.value) {
   throw createError({ statusCode: 404, statusMessage: 'OE reference not found', fatal: true })
 }
 
-const oe = computed(() => data.value!.oe)
-const products = computed(() => data.value!.products)
+const oe = computed(() => oeData.value!.oe)
+const products = computed(() => oeData.value!.products)
 const primary = computed(() => products.value[0] ?? null)
-const crossReferences = computed(() => data.value!.crossReferences)
+const crossReferences = computed(() => oeData.value!.crossReferences)
 
 const applicationList = computed(() =>
   (primary.value?.applications ?? '')
@@ -93,7 +94,7 @@ const productLd = computed(() => ({
   brand: { '@type': 'Brand', name: 'VAKTRA' },
   offers: {
     '@type': 'Offer',
-    url: () => `${config.public.siteUrl}/oe/${encodeURIComponent(oe.value)}`,
+    url: `${config.public.siteUrl}/oe/${encodeURIComponent(oe.value)}`,
     seller: { '@type': 'Organization', name: 'VAKTRA' },
     description: 'Wholesale price, MOQ, lead time and availability confirmed on quotation.',
   },
@@ -150,7 +151,6 @@ const breadcrumbLd = computed(() => ({
 }))
 
 useHead({
-  link: [{ rel: 'canonical', href: `${config.public.siteUrl}/oe/${encodeURIComponent(oe.value)}` }],
   script: [
     { type: 'application/ld+json', innerHTML: () => JSON.stringify(productLd.value) },
     { type: 'application/ld+json', innerHTML: () => JSON.stringify(faqLd.value) },
@@ -162,8 +162,8 @@ useHead({
 
 const quoteHref = computed(() =>
   primary.value
-    ? `/products/${primary.value.handle}#quote`
-    : `/contact?oe=${encodeURIComponent(oe.value)}`,
+    ? lp(`/products/${primary.value.handle}#quote`)
+    : lp(`/contact?oe=${encodeURIComponent(oe.value)}`),
 )
 
 const whatsappHref = computed(() => {
@@ -179,9 +179,9 @@ function trackQuote() {
 <template>
   <div class="oe">
     <nav class="oe-crumbs v-container" aria-label="Breadcrumb">
-      <NuxtLink to="/">Home</NuxtLink>
+      <NuxtLink :to="lp('/')">Home</NuxtLink>
       <span>/</span>
-      <NuxtLink to="/products">Products</NuxtLink>
+      <NuxtLink :to="lp('/products')">Products</NuxtLink>
       <span>/</span>
       <span aria-current="page">OE {{ oe }}</span>
     </nav>
@@ -222,7 +222,7 @@ function trackQuote() {
               <span class="oe-label">VAKTRA equivalent</span>
               <h2>{{ primary.partNumber || primary.title }}</h2>
               <p>{{ primary.title }}</p>
-              <NuxtLink :to="`/products/${primary.handle}`" class="oe-link">
+              <NuxtLink :to="lp(`/products/${primary.handle}`)" class="oe-link">
                 View full product page →
               </NuxtLink>
             </div>
@@ -245,7 +245,7 @@ function trackQuote() {
               </thead>
               <tbody>
                 <tr v-for="(ref, index) in crossReferences" :key="ref">
-                  <td><NuxtLink :to="`/oe/${encodeURIComponent(ref)}`">{{ ref }}</NuxtLink></td>
+                  <td><NuxtLink :to="lp(`/oe/${encodeURIComponent(ref)}`)">{{ ref }}</NuxtLink></td>
                   <td>{{ index === 0 ? 'Requested OE' : 'Interchangeable OE' }}</td>
                 </tr>
               </tbody>
@@ -263,7 +263,7 @@ function trackQuote() {
             <h2>Also supplies OE {{ oe }}</h2>
             <ul class="oe-others">
               <li v-for="p in products.slice(1)" :key="p.handle">
-                <NuxtLink :to="`/products/${p.handle}`">{{ p.partNumber || p.title }} — {{ p.category }}</NuxtLink>
+                <NuxtLink :to="lp(`/products/${p.handle}`)">{{ p.partNumber || p.title }} — {{ p.category }}</NuxtLink>
               </li>
             </ul>
           </div>
