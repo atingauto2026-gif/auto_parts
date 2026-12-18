@@ -2,7 +2,7 @@
 import type { ShopProduct } from '#shared/types'
 
 const props = defineProps<{ product: ShopProduct }>()
-const { t } = useI18n()
+const { t, lp } = useI18n()
 
 const flag = computed(() => {
   if (props.product.tags.includes('New Release')) return t('New')
@@ -17,7 +17,7 @@ const short = computed(() => {
 </script>
 
 <template>
-  <NuxtLink :to="`/products/${product.handle}`" class="p-card">
+  <NuxtLink :to="lp(`/products/${product.handle}`)" class="p-card">
     <div class="p-card__media">
       <img
         v-if="product.featuredImage"

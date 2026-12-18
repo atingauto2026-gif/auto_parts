@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const config = useRuntimeConfig()
-const { t } = useI18n()
+const { t, lp } = useI18n()
 const year = new Date().getFullYear()
 const company = config.public.company as Record<string, string>
 
@@ -41,14 +41,14 @@ const legalLinks = [
 
         <div>
           <div class="site-footer__heading">{{ t('Products') }}</div>
-          <NuxtLink v-for="link in productLinks" :key="link.to" :to="link.to" class="site-footer__link">
+          <NuxtLink v-for="link in productLinks" :key="link.to" :to="lp(link.to)" class="site-footer__link">
             {{ t(link.label) }}
           </NuxtLink>
         </div>
 
         <div>
           <div class="site-footer__heading">{{ t('Company') }}</div>
-          <NuxtLink v-for="link in companyLinks" :key="link.to" :to="link.to" class="site-footer__link">
+          <NuxtLink v-for="link in companyLinks" :key="link.to" :to="lp(link.to)" class="site-footer__link">
             {{ t(link.label) }}
           </NuxtLink>
         </div>
@@ -71,14 +71,14 @@ const legalLinks = [
             WhatsApp: {{ config.public.whatsapp }}
           </a>
           <span v-if="company?.addressLine" class="site-footer__link">{{ company.addressLine }}</span>
-          <NuxtLink to="/contact" class="site-footer__link">{{ t('Send an enquiry →') }}</NuxtLink>
+          <NuxtLink :to="lp('/contact')" class="site-footer__link">{{ t('Send an enquiry →') }}</NuxtLink>
         </div>
       </div>
 
       <div class="site-footer__bottom">
         <span>© {{ year }} {{ company?.legalName || 'VAKTRA' }}. {{ t('All rights reserved.') }}</span>
         <span class="site-footer__legal">
-          <NuxtLink v-for="link in legalLinks" :key="link.to" :to="link.to">{{ t(link.label) }}</NuxtLink>
+          <NuxtLink v-for="link in legalLinks" :key="link.to" :to="lp(link.to)">{{ t(link.label) }}</NuxtLink>
         </span>
       </div>
     </div>

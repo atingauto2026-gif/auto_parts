@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { CatalogCategory } from '#shared/types'
+import { stripLocalePrefix } from '~/composables/useI18n'
 
 const route = useRoute()
-const { t } = useI18n()
+const { t, lp } = useI18n()
 
 const { data: catalog } = await useFetch<{
   categories: CatalogCategory[]
@@ -36,7 +37,7 @@ const navLinks = [
 ]
 
 function isActive(path: string) {
-  return route.path === path
+  return stripLocalePrefix(route.path) === path
 }
 
 function closeAll() {
@@ -58,13 +59,13 @@ watch(() => route.fullPath, closeAll)
 <template>
   <header class="site-header">
     <div class="v-container site-header__inner">
-      <NuxtLink to="/" class="site-header__logo" aria-label="VAKTRA home" @click="closeAll">
+      <NuxtLink :to="lp('/')" class="site-header__logo" aria-label="VAKTRA home" @click="closeAll">
         <span class="site-logo-mark">V</span>
         <span class="site-logo-wordmark">VAKTRA<span>AUTO PARTS & ACCESSORIES</span></span>
       </NuxtLink>
 
       <nav class="site-header__nav" aria-label="Primary">
-        <NuxtLink :to="homeLink.to" class="site-link" :class="{ 'is-active': isActive(homeLink.to) }">
+        <NuxtLink :to="lp(homeLink.to)" class="site-link" :class="{ 'is-active': isActive(homeLink.to) }">
           {{ t(homeLink.label) }}
         </NuxtLink>
 
@@ -72,7 +73,7 @@ watch(() => route.fullPath, closeAll)
           <button
             type="button"
             class="site-link"
-            :class="{ 'is-active': route.path.startsWith('/products') }"
+            :class="{ 'is-active': stripLocalePrefix(route.path).startsWith('/products') }"
             :aria-expanded="productsOpen"
             @click="productsOpen = !productsOpen"
           >
@@ -85,14 +86,14 @@ watch(() => route.fullPath, closeAll)
           </button>
 
           <div v-if="productsOpen" class="site-dropdown__menu">
-            <NuxtLink to="/products" class="site-dropdown__link" @click="productsOpen = false">
+            <NuxtLink :to="lp('/products')" class="site-dropdown__link" @click="productsOpen = false">
               <span>{{ t('All products') }}</span>
               <AppIcon name="arrow-right" :size="14" />
             </NuxtLink>
             <NuxtLink
               v-for="category in productMenuCategories"
               :key="category.id"
-              :to="`/products?category=${category.id}`"
+              :to="lp(`/products?category=${category.id}`)"
               class="site-dropdown__link"
               @click="productsOpen = false"
             >
@@ -105,7 +106,7 @@ watch(() => route.fullPath, closeAll)
         <NuxtLink
           v-for="link in navLinks"
           :key="link.to"
-          :to="link.to"
+          :to="lp(link.to)"
           class="site-link"
           :class="{ 'is-active': isActive(link.to) }"
         >
@@ -132,17 +133,17 @@ watch(() => route.fullPath, closeAll)
 
   <Transition name="site-mobile">
     <div v-if="mobileOpen" class="site-mobile">
-      <NuxtLink to="/" @click="closeAll">{{ t('Home') }}</NuxtLink>
-      <NuxtLink to="/products" @click="closeAll">{{ t('All products') }}</NuxtLink>
+      <NuxtLink :to="lp('/')" @click="closeAll">{{ t('Home') }}</NuxtLink>
+      <NuxtLink :to="lp('/products')" @click="closeAll">{{ t('All products') }}</NuxtLink>
       <NuxtLink
         v-for="category in categories"
         :key="category.id"
-        :to="`/products?category=${category.id}`"
+        :to="lp(`/products?category=${category.id}`)"
         @click="closeAll"
       >
         {{ t(category.label) }}
       </NuxtLink>
-      <NuxtLink v-for="link in navLinks" :key="link.to" :to="link.to" @click="closeAll">
+      <NuxtLink v-for="link in navLinks" :key="link.to" :to="lp(link.to)" @click="closeAll">
         {{ t(link.label) }}
       </NuxtLink>
       <div class="site-mobile__lang"><LanguageSwitcher /></div>

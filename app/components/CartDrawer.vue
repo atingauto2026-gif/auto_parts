@@ -3,7 +3,7 @@
  * Slide-over cart. Opens automatically after `useCart().add()` resolves so the
  * customer sees what happened instead of only a badge change.
  */
-const { t } = useI18n()
+const { t, lp } = useI18n()
 
 const {
   cart,
@@ -169,7 +169,7 @@ onBeforeUnmount(() => {
             <span class="cd__empty-icon"><AppIcon name="cart" :size="26" /></span>
             <h3>{{ t('Your cart is empty') }}</h3>
             <p>{{ t('Add a product to see it here, or talk to us and we will help you find the right fit.') }}</p>
-            <NuxtLink to="/products" class="v-btn v-btn--primary" @click="closeDrawer">
+            <NuxtLink :to="lp('/products')" class="v-btn v-btn--primary" @click="closeDrawer">
               {{ t('Browse products') }}
             </NuxtLink>
           </div>
@@ -179,7 +179,7 @@ onBeforeUnmount(() => {
               <ul class="cd__lines">
                 <li v-for="line in cart?.lines" :key="line.id" class="cd-line">
                   <NuxtLink
-                    :to="`/products/${line.merchandise.productHandle}`"
+                    :to="lp(`/products/${line.merchandise.productHandle}`)"
                     class="cd-line__media"
                     @click="closeDrawer"
                   >
@@ -193,7 +193,7 @@ onBeforeUnmount(() => {
 
                   <div class="cd-line__info">
                     <NuxtLink
-                      :to="`/products/${line.merchandise.productHandle}`"
+                      :to="lp(`/products/${line.merchandise.productHandle}`)"
                       class="cd-line__title"
                       @click="closeDrawer"
                     >
@@ -252,7 +252,7 @@ onBeforeUnmount(() => {
                 <AppIcon name="arrow-right" :size="16" />
               </a-button>
 
-              <NuxtLink to="/cart" class="cd__cartlink" @click="closeDrawer">
+              <NuxtLink :to="lp('/cart')" class="cd__cartlink" @click="closeDrawer">
                 {{ t('View full cart') }}
               </NuxtLink>
 
