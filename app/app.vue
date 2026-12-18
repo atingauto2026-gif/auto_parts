@@ -2,19 +2,54 @@
 import { theme as antdThemeTools } from 'ant-design-vue'
 
 const { scheme, sync } = useTheme()
-const { locale } = useI18n()
+const { locale, locales } = useI18n()
+const route = useRoute()
+const config = useRuntimeConfig()
+const siteUrl = String(config.public.siteUrl).replace(/\/$/, '')
+
+// Strip a language prefix to get the locale-neutral path.
+function barePath(p: string): string {
+  const seg = p.split('?')[0].split('#')[0].split('/').filter(Boolean)[0] ?? ''
+  if (!['de', 'fr', 'it', 'es'].includes(seg)) return p || '/'
+  const rest = p.replace(/^\/[a-z]{2}(?=\/|$)/, '') || '/'
+  return rest
+}
+
+// Build the localized absolute URL for a given locale + current path.
+function localizedUrl(loc: string, currentPath: string): string {
+  const bare = barePath(currentPath)
+  // Preserve query string (e.g. ?category= / ?q=) on every language version.
+  const q = currentPath.includes('?') ? currentPath.slice(currentPath.indexOf('?')) : ''
+  const path = loc === 'en' ? bare : (bare === '/' ? `/${loc}` : `/${loc}${bare}`)
+  return `${siteUrl}${path}${q}`
+}
+
+// hreflang: every language points to all others + x-default (English).
+// canonical: always the current, real URL (with its language prefix).
+useHead(() => {
+  const currentFull = route.fullPath
+  const links: Array<Record<string, string>> = []
+  for (const l of locales) {
+    links.push({ rel: 'alternate', hreflang: l.code, href: localizedUrl(l.code, currentFull) })
+  }
+  links.push({ rel: 'alternate', hreflang: 'x-default', href: localizedUrl('en', currentFull) })
+  links.push({ rel: 'canonical', href: `${siteUrl}${currentFull}` })
+  return {
+    htmlAttrs: { lang: () => locale.value },
+    meta: [
+      { property: 'og:url', content: `${siteUrl}${currentFull}` },
+      { property: 'og:locale', content: locale.value === 'en' ? 'en_US' : `${locale.value}_${locale.value.toUpperCase()}` },
+      { property: 'og:locale:alternate', content: 'en_US' },
+    ],
+    link: links,
+  }
+})
 
 onMounted(sync)
-
-// Keep <html lang> reactive to the selected language (SEO + accessibility).
-useHead({
-  htmlAttrs: { lang: () => locale.value },
-})
 
 // Organization structured data for search engines and AI answer engines.
 // Fields stay empty until real company data is configured — JSON-LD only
 // includes keys that exist, so we never publish invented identity data.
-const config = useRuntimeConfig()
 const company = (config.public as Record<string, unknown>).company as Record<string, string> | undefined
 const orgJsonLd = computed(() => {
   const c = company ?? {}
