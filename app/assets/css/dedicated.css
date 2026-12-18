@@ -171,6 +171,31 @@
   line-height: 1.6;
 }
 
+/* Quick answer: direct, quotable fact block for AI answer engines */
+.dl-quick-answer {
+  max-width: 660px;
+  margin: 20px auto 0;
+  padding: 16px 20px;
+  border: 1px solid color-mix(in srgb, var(--dl-accent) 32%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--dl-accent) 8%, transparent);
+  text-align: left;
+}
+.dl-quick-answer__label {
+  margin: 0 0 6px;
+  color: var(--dl-accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.dl-quick-answer__text {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
 .dl-hero__actions {
   display: flex;
   flex-wrap: wrap;
