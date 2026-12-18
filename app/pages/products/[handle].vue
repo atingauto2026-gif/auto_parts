@@ -38,6 +38,44 @@ const faq = computed(() => landing.value.faq ?? [])
 const notes = computed(() => landing.value.notes ?? [])
 const specs = computed(() => landing.value.specs)
 
+/* --------- AI-friendly direct answer (built from real product data) ---------
+ * AI answer engines cite text that states the facts up front. This block turns
+ * the product record into plain, self-contained sentences: what the part is,
+ * which OE numbers it replaces and which vehicles it fits. It is rendered as
+ * visible text near the top AND mirrored into the Product/FAQ structured data.
+ * Product names, OE numbers and parameters stay verbatim (never translated).
+ */
+const oeNumbers = computed<string[]>(() => {
+  const group = (specs.value ?? []).find(
+    (g) => /cross-?reference|OE/i.test(g.title) && (g.items ?? []).some((i) => /OE/i.test(i.label)),
+  )
+  const fromSpecs = (group?.items ?? [])
+    .filter((i) => /OE/i.test(i.label))
+    .map((i) => String(i.value ?? '').trim())
+    .filter(Boolean)
+  if (fromSpecs.length) return fromSpecs
+  // Fallback: tags carry OE numbers (product.tags includes part number + OEs).
+  return (product.value.tags ?? []).filter((tag) => /[0-9]{4,}/.test(tag)).slice(0, 8)
+})
+
+const fitmentList = computed<string[]>(() =>
+  applications.value.map((a) => a.title || a.desc).filter(Boolean),
+)
+
+const quickAnswer = computed(() => {
+  const code = landing.value.code
+  const name = landing.value.name
+  const cat = landing.value.categoryLabel || name
+  const oe = oeNumbers.value
+  const fit = fitmentList.value
+  const bits: string[] = []
+  bits.push(`The ${code} is a ${cat.toLowerCase()} supplied by VAKTRA.`)
+  if (oe.length) bits.push(`It is listed against OE reference${oe.length > 1 ? 's' : ''} ${oe.join(', ')}.`)
+  if (fit.length) bits.push(`It is used on ${fit.slice(0, 3).join(', ')}${fit.length > 3 ? ` and ${fit.length - 3} more application${fit.length - 3 > 1 ? 's' : ''}` : ''}.`)
+  bits.push(`Fitment should be confirmed against the number on your original part before ordering.`)
+  return bits.join(' ')
+})
+
 const chartMax = computed(() =>
   Math.max(1, ...(performance.value?.points.map((point) => point.value) ?? [1])),
 )
@@ -133,7 +171,7 @@ const productLd = computed(() => ({
   '@context': 'https://schema.org',
   '@type': 'Product',
   name: pageTitle.value,
-  description: metaDescription.value,
+  description: quickAnswer.value || metaDescription.value,
   image: absoluteGallery.value,
   sku: landing.value.code,
   category: landing.value.categoryLabel,
@@ -161,12 +199,36 @@ const breadcrumbLd = computed(() => ({
   ],
 }))
 
+// Data-driven Q&As first (so AI engines get the exact OE/fitment facts), then
+// the general sales FAQs from the catalogue. Both are rendered as visible text.
+const dataFaq = computed(() => {
+  const code = landing.value.code
+  const oe = oeNumbers.value
+  const fit = fitmentList.value
+  const rows: Array<{ q: string; a: string }> = []
+  if (oe.length) {
+    rows.push({
+      q: `What OE numbers does the ${code} replace?`,
+      a: `The ${code} is listed against OE reference${oe.length > 1 ? 's' : ''} ${oe.join(', ')}. Match the number stamped on your original part before ordering; our team can confirm interchangeability.`,
+    })
+  }
+  if (fit.length) {
+    rows.push({
+      q: `Which vehicles does the ${code} fit?`,
+      a: `The ${code} is used on ${fit.join(', ')}. Fitment can vary by year, trim and market — send us your vehicle make, model and year for a same-day confirmation.`,
+    })
+  }
+  return rows
+})
+
+const allFaq = computed(() => [...dataFaq.value, ...faq.value])
+
 const faqLd = computed(() =>
-  faq.value.length
+  allFaq.value.length
     ? {
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
-        mainEntity: faq.value.map((item) => ({
+        mainEntity: allFaq.value.map((item) => ({
           '@type': 'Question',
           name: item.q,
           acceptedAnswer: { '@type': 'Answer', text: item.a },
@@ -210,6 +272,11 @@ useHead({
           </h1>
 
           <p class="dl-hero__summary">{{ landing.lead }}</p>
+
+          <div v-if="quickAnswer" class="dl-quick-answer">
+            <p class="dl-quick-answer__label">{{ t('Quick answer') }}</p>
+            <p class="dl-quick-answer__text">{{ quickAnswer }}</p>
+          </div>
 
           <div class="dl-hero__actions">
             <a class="dl-cta" href="#quote">{{ t('Request a quote') }}</a>
@@ -466,7 +533,7 @@ useHead({
     </section>
 
     <!-- 9 · FAQ -->
-    <section v-if="faq.length" id="faq" class="dl-section dl-section--panel dl-anchor">
+    <section v-if="allFaq.length" id="faq" class="dl-section dl-section--panel dl-anchor">
       <div class="dl-inner">
         <div class="dl-section__head" data-reveal>
           <p class="dl-eyebrow">{{ t('Questions') }}</p>
@@ -474,7 +541,7 @@ useHead({
         </div>
 
         <div class="dl-faq">
-          <details v-for="item in faq" :key="item.q" class="dl-faq__item" data-reveal>
+          <details v-for="item in allFaq" :key="item.q" class="dl-faq__item" data-reveal>
             <summary>{{ item.q }}</summary>
             <div class="dl-faq__answer"><p>{{ item.a }}</p></div>
           </details>
