@@ -4,7 +4,7 @@ import type { CatalogCategory, ShopProduct } from '#shared/types'
 const route = useRoute()
 const router = useRouter()
 const config = useRuntimeConfig()
-const { t } = useI18n()
+const { t, lp } = useI18n()
 
 const { data: catalog } = await useFetch<{ source: string; products: ShopProduct[] }>(
   '/api/products',
@@ -49,12 +49,12 @@ const filtered = computed(() => {
 })
 
 function selectCategory(id: string) {
-  router.push({ path: '/products', query: { ...(id ? { category: id } : {}), ...(activeSearch.value ? { q: activeSearch.value } : {}) } })
+  router.push({ path: lp('/products'), query: { ...(id ? { category: id } : {}), ...(activeSearch.value ? { q: activeSearch.value } : {}) } })
 }
 
 function searchProducts() {
   const query = searchInput.value.trim()
-  router.push({ path: '/products', query: { ...(activeCategory.value ? { category: activeCategory.value } : {}), ...(query ? { q: query } : {}) } })
+  router.push({ path: lp('/products'), query: { ...(activeCategory.value ? { category: activeCategory.value } : {}), ...(query ? { q: query } : {}) } })
 }
 
 const title = computed(() =>
@@ -70,15 +70,7 @@ useSeoMeta({
   ogType: 'website',
 })
 
-useHead({
-  link: [
-    {
-      rel: 'canonical',
-      href: () =>
-        `${config.public.siteUrl}/products${activeCategory.value ? `?category=${activeCategory.value}` : ''}`,
-    },
-  ],
-})
+// canonical is generated globally in app.vue (with locale prefix)
 </script>
 
 <template>
@@ -137,7 +129,7 @@ useHead({
         <div v-else class="cart-empty">
           <a-empty :description="t('Nothing in this category yet')" />
           <p>{{ t('Try a different search or category, or ask our team for help finding the right fit.') }}</p>
-          <NuxtLink to="/contact" class="v-btn v-btn--primary">{{ t('Talk to the team') }}</NuxtLink>
+          <NuxtLink :to="lp('/contact')" class="v-btn v-btn--primary">{{ t('Talk to the team') }}</NuxtLink>
         </div>
       </div>
     </section>

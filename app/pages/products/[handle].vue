@@ -7,7 +7,7 @@ definePageMeta({
 
 const route = useRoute()
 const config = useRuntimeConfig()
-const { t } = useI18n()
+const { t, lp } = useI18n()
 
 const { data, error } = await useFetch<{
   source: 'supabase'
@@ -163,7 +163,6 @@ const faqLd = computed(() =>
 )
 
 useHead({
-  link: [{ rel: 'canonical', href: `${config.public.siteUrl}/products/${product.value.handle}` }],
   script: [
     { type: 'application/ld+json', innerHTML: JSON.stringify(productLd.value) },
     { type: 'application/ld+json', innerHTML: JSON.stringify(breadcrumbLd.value) },
@@ -286,7 +285,7 @@ if (faqLd.value) {
               <AppIcon name="whatsapp" :size="16" />
               {{ t('Chat on WhatsApp') }}
             </a>
-            <NuxtLink v-else to="/contact" class="dl-ghost" style="justify-content: center">
+            <NuxtLink v-else :to="lp('/contact')" class="dl-ghost" style="justify-content: center">
               {{ t('Ask about fitment') }}
             </NuxtLink>
           </aside>
