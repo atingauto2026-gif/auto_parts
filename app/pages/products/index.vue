@@ -122,6 +122,11 @@ useSeoMeta({
         </div>
 
 
+        <div class="catalogue-oe-hub">
+          <span>{{ t('Looking for a specific OE number?') }}</span>
+          <NuxtLink :to="lp('/oe')" class="v-btn v-btn--outline">{{ t('Browse by OE number') }} →</NuxtLink>
+        </div>
+
         <div v-if="filtered.length" class="p-grid">
           <ProductCard v-for="product in filtered" :key="product.id" :product="product" />
         </div>

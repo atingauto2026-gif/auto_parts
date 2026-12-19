@@ -55,7 +55,12 @@ const oeNumbers = computed<string[]>(() => {
     .filter(Boolean)
   if (fromSpecs.length) return fromSpecs
   // Fallback: tags carry OE numbers (product.tags includes part number + OEs).
-  return (product.value.tags ?? []).filter((tag) => /[0-9]{4,}/.test(tag)).slice(0, 8)
+  // Exclude the part number itself — it is NOT an OE reference and would
+  // otherwise become a link to a non-existent /oe/[number] page.
+  const ownPart = String(landing.value.code ?? product.value.title ?? '').trim().toUpperCase()
+  return (product.value.tags ?? [])
+    .filter((tag) => /[0-9]{4,}/.test(tag) && String(tag).trim().toUpperCase() !== ownPart)
+    .slice(0, 8)
 })
 
 const fitmentList = computed<string[]>(() =>
@@ -75,6 +80,35 @@ const quickAnswer = computed(() => {
   bits.push(`Fitment should be confirmed against the number on your original part before ordering.`)
   return bits.join(' ')
 })
+
+/* Keep the plain-text quickAnswer for Product schema / FAQ answers, but render
+ * the visible copy with every OE number as a real link into /oe/[number].
+ * These are the highest-value internal links on the site: the anchor text IS
+ * the OE number buyers search for, and they flow from the strongest pages to
+ * the long-tail reference pages. */
+const quickAnswerParts = computed<Array<{ text: string; href?: string }>>(() => {
+  const text = quickAnswer.value
+  const oes = oeNumbers.value.filter(Boolean)
+  if (!oes.length) return [{ text }]
+  const escaped = oes.map((oe) => oe.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  const re = new RegExp(`(${escaped.join('|')})`, 'g')
+  return text
+    .split(re)
+    .filter((chunk) => chunk !== '')
+    .map((chunk) => ({
+      text: chunk,
+      href: oes.includes(chunk) ? lp(`/oe/${encodeURIComponent(chunk)}`) : undefined,
+    }))
+})
+
+/** The "OE cross-reference" specs group holds one OE number per row. */
+function isOeSpecItem(group: { title: string }, item: { label: string }): boolean {
+  return /cross-?reference|OE/i.test(group.title) && /OE/i.test(item.label)
+}
+
+function oeHref(value: unknown): string {
+  return lp(`/oe/${encodeURIComponent(String(value ?? '').trim())}`)
+}
 
 const chartMax = computed(() =>
   Math.max(1, ...(performance.value?.points.map((point) => point.value) ?? [1])),
@@ -275,7 +309,12 @@ useHead({
 
           <div v-if="quickAnswer" class="dl-quick-answer">
             <p class="dl-quick-answer__label">{{ t('Quick answer') }}</p>
-            <p class="dl-quick-answer__text">{{ quickAnswer }}</p>
+            <p class="dl-quick-answer__text">
+              <template v-for="(part, i) in quickAnswerParts" :key="i">
+                <NuxtLink v-if="part.href" :to="part.href" class="dl-quick-answer__oe">{{ part.text }}</NuxtLink>
+                <template v-else>{{ part.text }}</template>
+              </template>
+            </p>
           </div>
 
           <div class="dl-hero__actions">
@@ -523,12 +562,19 @@ useHead({
               <tbody>
                 <tr v-for="item in group.items" :key="item.label">
                   <th scope="row">{{ item.label }}</th>
-                  <td>{{ item.value }}</td>
+                  <td>
+                    <NuxtLink v-if="isOeSpecItem(group, item)" :to="oeHref(item.value)" class="dl-spec-oe">{{ item.value }}</NuxtLink>
+                    <template v-else>{{ item.value }}</template>
+                  </td>
                 </tr>
               </tbody>
             </table>
           </div>
         </div>
+
+        <p class="dl-oe-hub">
+          <NuxtLink :to="lp('/oe')">{{ t('Browse by OE number') }} →</NuxtLink>
+        </p>
       </div>
     </section>
 
