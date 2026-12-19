@@ -195,6 +195,14 @@
   font-size: 14px;
   line-height: 1.65;
 }
+.dl-quick-answer__oe {
+  color: #fff;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--dl-accent) 70%, transparent);
+  text-underline-offset: 3px;
+}
+.dl-quick-answer__oe:hover { color: var(--dl-accent); }
 
 .dl-hero__actions {
   display: flex;
@@ -1014,6 +1022,12 @@
   display: grid;
   gap: 40px;
 }
+
+.dl-spec-oe { color: var(--dl-accent); font-weight: 600; }
+.dl-spec-oe:hover { text-decoration: underline; }
+.dl-oe-hub { margin: 28px 0 0; font-size: 14px; }
+.dl-oe-hub a { color: var(--dl-accent); font-weight: 600; }
+.dl-oe-hub a:hover { text-decoration: underline; }
 
 .dl-spec-group__title {
   margin-bottom: 10px;

@@ -178,6 +178,22 @@
   margin-bottom: 24px;
 }
 
+.catalogue-oe-hub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: -4px 0 28px;
+  padding: 16px 20px;
+  border: 1px solid var(--v-line);
+  border-left: 3px solid var(--v-accent);
+  border-radius: 12px;
+  background: var(--v-card);
+  font-size: 14px;
+  color: var(--v-ink-soft);
+}
+
 /* Product purchase controls */
 .dl-variant-select {
   width: 100%;
