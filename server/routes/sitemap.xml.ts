@@ -8,6 +8,7 @@ import { buildOeIndex } from '../utils/oe'
 const STATIC_PATHS = [
   '/',
   '/products',
+  '/oe',
   '/about',
   '/contact',
   '/support',
