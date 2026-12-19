@@ -14,6 +14,7 @@ type OeResult = {
   products: OeProduct[]
   crossReferences: string[]
 }
+interface OeGroup { category: string; entries: Array<{ oe: string; partNumber: string; handle: string }> }
 
 definePageMeta({ key: (route) => route.fullPath })
 
@@ -24,6 +25,14 @@ const { lp, t } = useI18n()
 const { data: oeData } = await useFetch<OeResult>(
   () => `/api/oe/${encodeURIComponent(String(route.params.number ?? ''))}`,
   { key: `oe-detail-${String(route.params.number ?? '')}` },
+)
+
+// Full grouped index: used to link this OE page to other references in the
+// SAME category. Previously an OE page only linked to its own product's
+// cross-references, leaving ~50 isolated clusters with no path between them.
+const { data: oeIndexData } = await useFetch<{ groups: OeGroup[]; total: number }>(
+  '/api/oe-index',
+  { key: 'oe-index-related' },
 )
 
 if (!oeData.value) {
@@ -48,6 +57,19 @@ const specList = computed(() =>
     .map((s) => s.trim())
     .filter(Boolean),
 )
+
+const relatedOes = computed<string[]>(() => {
+  const category = primary.value?.category || primary.value?.productType || ''
+  if (!category) return []
+  const group = (oeIndexData.value?.groups ?? []).find((g) => g.category === category)
+  if (!group) return []
+  const norm = (v: string) => String(v || '').trim().replace(/\s+/g, '').toUpperCase()
+  const own = new Set(crossReferences.value.map(norm))
+  return group.entries
+    .map((e) => e.oe)
+    .filter((oe) => !own.has(norm(oe)))
+    .slice(0, 12)
+})
 
 // Data-driven summary: each OE page gets a distinct intro built from its own
 // category, model count, cross-reference count and part number. This reduces
@@ -158,9 +180,10 @@ const breadcrumbLd = computed(() => ({
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: `${config.public.siteUrl}/` },
     { '@type': 'ListItem', position: 2, name: 'Products', item: `${config.public.siteUrl}/products` },
+    { '@type': 'ListItem', position: 3, name: 'OE cross-reference', item: `${config.public.siteUrl}/oe` },
     {
       '@type': 'ListItem',
-      position: 3,
+      position: 4,
       name: `OE ${oe.value}`,
       item: `${config.public.siteUrl}/oe/${encodeURIComponent(oe.value)}`,
     },
@@ -199,6 +222,8 @@ function trackQuote() {
       <NuxtLink :to="lp('/')">Home</NuxtLink>
       <span>/</span>
       <NuxtLink :to="lp('/products')">Products</NuxtLink>
+      <span>/</span>
+      <NuxtLink :to="lp('/oe')">{{ t('OE cross-reference') }}</NuxtLink>
       <span>/</span>
       <span aria-current="page">OE {{ oe }}</span>
     </nav>
@@ -299,6 +324,19 @@ function trackQuote() {
             </ol>
           </div>
 
+          <div v-if="relatedOes.length" class="oe-block oe-related">
+            <h2>{{ t('More OE references for this category') }}</h2>
+            <p class="oe-note">Other {{ (primary?.category || primary?.productType || 'automotive component').toLowerCase() }} references in the VAKTRA catalogue.</p>
+            <ul class="oe-related__list">
+              <li v-for="ref in relatedOes" :key="ref">
+                <NuxtLink :to="lp(`/oe/${encodeURIComponent(ref)}`)">{{ ref }}</NuxtLink>
+              </li>
+            </ul>
+            <p class="oe-related__hub">
+              <NuxtLink :to="lp('/oe')">{{ t('Browse by OE number') }} →</NuxtLink>
+            </p>
+          </div>
+
           <div class="oe-block oe-faq">
             <h2>{{ t('Frequently asked questions') }}</h2>
             <details v-for="item in faqList" :key="item.q" class="oe-faq__item">
@@ -378,6 +416,12 @@ function trackQuote() {
 .oe-specs { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .oe-specs li { padding: 10px 14px; border: 1px solid var(--v-line); border-radius: var(--v-radius); background: var(--v-surface); font-size: 0.92rem; }
 .oe-others { margin: 0; padding-left: 18px; }
+.oe-related__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px 18px; margin: 0; padding: 0; list-style: none; }
+.oe-related__list li { padding: 9px 12px; border: 1px solid var(--v-line); border-radius: var(--v-radius); background: var(--v-surface); font-family: var(--v-font-mono, monospace); font-size: 0.88rem; font-weight: 600; }
+.oe-related__list a { color: var(--v-accent); }
+.oe-related__list a:hover { text-decoration: underline; }
+.oe-related__hub { margin: 16px 0 0; font-size: 0.9rem; }
+.oe-related__hub a { color: var(--v-accent); font-weight: 600; }
 .oe-aside { position: sticky; top: calc(var(--v-nav-h, 64px) + 24px); }
 .oe-quote { padding: 24px; border: 1px solid var(--v-line); border-radius: var(--v-radius-lg); background: var(--v-surface-2); }
 .oe-quote h3 { font-size: 1.25rem; letter-spacing: -0.02em; }
