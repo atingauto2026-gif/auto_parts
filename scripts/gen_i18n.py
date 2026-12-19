@@ -381,6 +381,16 @@ T = [
 ("Quick answer", "Kurze Antwort", "Réponse rapide", "Risposta rapida", "Respuesta rápida"),
 ("Still need help?", "Noch Hilfe nötig?", "Besoin d'aide ?", "Hai ancora bisogno di aiuto?", "¿Necesita más ayuda?"),
 ("Quick answers to the questions wholesale buyers ask us most.", "Kurze Antworten auf die Fragen, die Großhandelskäufer uns am häufigsten stellen.", "Réponses rapides aux questions que les acheteurs en gros nous posent le plus.", "Risposte rapide alle domande che gli acquirenti all'ingrosso ci pongono più spesso.", "Respuestas rápidas a las preguntas que más nos hacen los compradores mayoristas."),
+
+# ---------------- OE cross-reference hub / internal links (2026-12-19) ----------------
+("OE cross-reference", "OE-Querverweise", "Références croisées OE", "Riferimenti incrociati OE", "Referencias cruzadas OE"),
+("Browse by OE number", "Nach OE-Nummer suchen", "Parcourir par numéro OE", "Sfoglia per numero OE", "Explorar por número OE"),
+("Looking for a specific OE number?", "Sie suchen eine bestimmte OE-Nummer?", "Vous cherchez un numéro OE précis ?", "Cerchi un numero OE specifico?", "¿Busca un número OE concreto?"),
+("More OE references for this category", "Weitere OE-Referenzen dieser Kategorie", "Autres références OE de cette catégorie", "Altri riferimenti OE di questa categoria", "Más referencias OE de esta categoría"),
+("All OE reference numbers", "Alle OE-Referenznummern", "Tous les numéros de référence OE", "Tutti i numeri di riferimento OE", "Todos los números de referencia OE"),
+("Find the VAKTRA equivalent for any OE number. Each reference links to fitment data, interchangeable numbers and a quote form.", "Finden Sie das passende VAKTRA-Teil für jede OE-Nummer. Jede Referenz führt zu Fahrzeuganwendungen, austauschbaren Nummern und einem Anfrageformular.", "Trouvez l'équivalent VAKTRA pour chaque numéro OE. Chaque référence renvoie aux applications véhicule, aux numéros interchangeables et à un formulaire de devis.", "Trova l'equivalente VAKTRA per ogni numero OE. Ogni riferimento rimanda alle applicazioni veicolo, ai numeri intercambiabili e a un modulo di richiesta.", "Encuentre el equivalente VAKTRA para cualquier número OE. Cada referencia enlaza con aplicaciones de vehículo, números intercambiables y un formulario de consulta."),
+("OE numbers", "OE-Nummern", "Numéros OE", "Numeri OE", "Números OE"),
+("categories", "Kategorien", "catégories", "categorie", "categorías"),
 ]
 
 # easy typo guard: the brand must be VAKTRA, never the old storefront name
