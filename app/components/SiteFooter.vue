@@ -19,6 +19,7 @@ const companyLinks = [
   { label: 'Support', to: '/support' },
   { label: 'Contact', to: '/contact' },
   { label: 'All products', to: '/products' },
+  { label: 'OE cross-reference', to: '/oe' },
 ]
 
 const legalLinks = [
