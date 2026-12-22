@@ -7,7 +7,7 @@ definePageMeta({
 
 const route = useRoute()
 const config = useRuntimeConfig()
-const { t, lp } = useI18n()
+const { t, lp, locale } = useI18n()
 
 const { data, error } = await useFetch<{
   source: 'supabase'
@@ -69,15 +69,28 @@ const fitmentList = computed<string[]>(() =>
 
 const quickAnswer = computed(() => {
   const code = landing.value.code
-  const name = landing.value.name
-  const cat = landing.value.categoryLabel || name
+  const catLabel = t(landing.value.categoryLabel || landing.value.name)
+  // English sentences need a lowercase category; translated nouns keep their
+  // language-native capitalization (e.g. German "Magnetventil").
+  const cat = locale.value === 'en' ? catLabel.toLowerCase() : catLabel
   const oe = oeNumbers.value
   const fit = fitmentList.value
   const bits: string[] = []
-  bits.push(`The ${code} is a ${cat.toLowerCase()} supplied by VAKTRA.`)
-  if (oe.length) bits.push(`It is listed against OE reference${oe.length > 1 ? 's' : ''} ${oe.join(', ')}.`)
-  if (fit.length) bits.push(`It is used on ${fit.slice(0, 3).join(', ')}${fit.length > 3 ? ` and ${fit.length - 3} more application${fit.length - 3 > 1 ? 's' : ''}` : ''}.`)
-  bits.push(`Fitment should be confirmed against the number on your original part before ordering.`)
+  bits.push(t('The {code} is a {cat} supplied by VAKTRA.', { code, cat }))
+  if (oe.length) {
+    bits.push(oe.length > 1
+      ? t('It is listed against OE references {oe}.', { oe: oe.join(', ') })
+      : t('It is listed against OE reference {oe}.', { oe: oe.join(', ') }))
+  }
+  if (fit.length) {
+    const more = fit.length > 3
+      ? ' ' + (fit.length - 3 > 1
+          ? t('and {n} more applications', { n: fit.length - 3 })
+          : t('and {n} more application', { n: fit.length - 3 }))
+      : ''
+    bits.push(t('It is used on {fit}.', { fit: fit.slice(0, 3).join(', ') + more }))
+  }
+  bits.push(t('Fitment should be confirmed against the number on your original part before ordering.'))
   return bits.join(' ')
 })
 
@@ -182,7 +195,7 @@ const IMG_W = 950
 const IMG_H = 960
 
 const metaDescription = computed(() => {
-  const text = landing.value.lead || landing.value.tagline
+  const text = t(landing.value.lead || landing.value.tagline)
   return text.length > 158 ? `${text.slice(0, 155).trimEnd()}…` : text
 })
 
@@ -242,14 +255,16 @@ const dataFaq = computed(() => {
   const rows: Array<{ q: string; a: string }> = []
   if (oe.length) {
     rows.push({
-      q: `What OE numbers does the ${code} replace?`,
-      a: `The ${code} is listed against OE reference${oe.length > 1 ? 's' : ''} ${oe.join(', ')}. Match the number stamped on your original part before ordering; our team can confirm interchangeability.`,
+      q: t('What OE numbers does the {code} replace?', { code }),
+      a: oe.length > 1
+        ? t('The {code} is listed against OE references {oe}. Match the number stamped on your original part before ordering; our team can confirm interchangeability.', { code, oe: oe.join(', ') })
+        : t('The {code} is listed against OE reference {oe}. Match the number stamped on your original part before ordering; our team can confirm interchangeability.', { code, oe: oe.join(', ') }),
     })
   }
   if (fit.length) {
     rows.push({
-      q: `Which vehicles does the ${code} fit?`,
-      a: `The ${code} is used on ${fit.join(', ')}. Fitment can vary by year, trim and market — send us your vehicle make, model and year for a same-day confirmation.`,
+      q: t('Which vehicles does the {code} fit?', { code }),
+      a: t('The {code} is used on {fit}. Fitment can vary by year, trim and market — send us your vehicle make, model and year for a same-day confirmation.', { code, fit: fit.join(', ') }),
     })
   }
   return rows
@@ -299,13 +314,13 @@ useHead({
 
       <div class="dl-inner">
         <div class="dl-hero__copy">
-          <p class="dl-hero__eyebrow">{{ landing.categoryLabel }}</p>
+          <p class="dl-hero__eyebrow">{{ t(landing.categoryLabel) }}</p>
 
           <h1>
             <span class="dl-hero__model">{{ landing.code }}</span> <span>{{ landing.name }}</span>
           </h1>
 
-          <p class="dl-hero__summary">{{ landing.lead }}</p>
+          <p class="dl-hero__summary">{{ t(landing.lead) }}</p>
 
           <div v-if="quickAnswer" class="dl-quick-answer">
             <p class="dl-quick-answer__label">{{ t('Quick answer') }}</p>
@@ -325,8 +340,8 @@ useHead({
 
         <dl v-if="heroStats.length" class="dl-hero__stats">
           <div v-for="stat in heroStats" :key="stat.label" class="dl-hero__stat">
-            <dt>{{ stat.label }}</dt>
-            <dd>{{ stat.value }}</dd>
+            <dt>{{ t(stat.label) }}</dt>
+            <dd>{{ t(stat.value) }}</dd>
           </div>
         </dl>
       </div>
@@ -339,7 +354,7 @@ useHead({
           <div class="dl-split__copy" data-reveal>
             <p class="dl-eyebrow">{{ t('Overview') }}</p>
             <h2>{{ overview.heading }}</h2>
-            <p v-for="line in overview.paragraphs" :key="line" class="dl-lede">{{ line }}</p>
+            <p v-for="line in overview.paragraphs" :key="line" class="dl-lede">{{ t(line) }}</p>
           </div>
 
           <figure v-if="heroImage" class="dl-figure dl-figure--tall" data-reveal>
@@ -350,7 +365,7 @@ useHead({
         <dl v-if="metrics.length" class="dl-metrics">
           <div v-for="metric in metrics" :key="metric.label" class="dl-metric" data-reveal>
             <dd>{{ metric.value }}<span v-if="metric.unit">{{ metric.unit }}</span></dd>
-            <dt>{{ metric.label }}</dt>
+            <dt>{{ t(metric.label) }}</dt>
           </div>
         </dl>
       </div>
@@ -394,7 +409,7 @@ useHead({
             <ul v-if="landing.features.length" class="dl-buy__list">
               <li v-for="feature in landing.features.slice(0, 3)" :key="feature">
                 <AppIcon name="check" :size="14" />
-                <span>{{ feature }}</span>
+                <span>{{ t(feature) }}</span>
               </li>
             </ul>
 
@@ -420,16 +435,16 @@ useHead({
 
           <div class="dl-stack__copy" data-reveal>
             <p class="dl-eyebrow">{{ t('Engineering') }}</p>
-            <h2>{{ engineering.heading }}</h2>
-            <p class="dl-lede">{{ engineering.lead }}</p>
+            <h2>{{ t(engineering.heading) }}</h2>
+            <p class="dl-lede">{{ t(engineering.lead) }}</p>
 
             <ul class="dl-sensor-list">
               <li v-for="item in engineering.items" :key="item.name">
                 <p class="dl-sensor-list__head">
-                  <span>{{ item.name }}</span>
+                  <span>{{ t(item.name) }}</span>
                   <strong>{{ item.value }}</strong>
                 </p>
-                <p v-if="item.detail" class="dl-sensor-list__detail">{{ item.detail }}</p>
+                <p v-if="item.detail" class="dl-sensor-list__detail">{{ t(item.detail) }}</p>
               </li>
             </ul>
           </div>
@@ -442,31 +457,31 @@ useHead({
       <div class="dl-inner">
         <div class="dl-section__head" data-reveal>
           <p class="dl-eyebrow">{{ t('Performance') }}</p>
-          <h2>{{ performance.heading }}</h2>
-          <p class="dl-lede">{{ performance.lead }}</p>
+          <h2>{{ t(performance.heading) }}</h2>
+          <p class="dl-lede">{{ t(performance.lead) }}</p>
         </div>
 
         <div class="dl-perf">
           <div class="dl-chart" data-reveal>
             <div class="dl-chart__plot">
               <div v-for="point in performance.points" :key="point.label" class="dl-chart__col">
-                <span class="dl-chart__value">{{ point.caption }}</span>
+                <span class="dl-chart__value">{{ t(point.caption) }}</span>
                 <span
                   class="dl-chart__bar"
                   :style="{ height: `${Math.round((point.value / chartMax) * 100)}%` }"
                 ></span>
-                <span class="dl-chart__caption">{{ point.label }}</span>
+                <span class="dl-chart__caption">{{ t(point.label) }}</span>
               </div>
             </div>
-            <p class="dl-chart__title">{{ performance.chartTitle }}</p>
-            <p class="dl-chart__note">{{ performance.note }}</p>
+            <p class="dl-chart__title">{{ t(performance.chartTitle) }}</p>
+            <p class="dl-chart__note">{{ t(performance.note) }}</p>
           </div>
 
           <figure v-if="performance.figureImage" class="dl-tether" data-reveal>
             <img :src="performance.figureImage" :alt="performance.figureTitle" loading="lazy">
             <figcaption>
-              <h3>{{ performance.figureTitle }}</h3>
-              <p>{{ performance.figureText }}</p>
+              <h3>{{ t(performance.figureTitle) }}</h3>
+              <p>{{ t(performance.figureText) }}</p>
             </figcaption>
           </figure>
         </div>
@@ -517,8 +532,8 @@ useHead({
             data-reveal
           >
             <span class="dl-app__index">0{{ index + 1 }}</span>
-            <h3>{{ item.title }}</h3>
-            <p>{{ item.text }}</p>
+            <h3>{{ t(item.title) }}</h3>
+            <p>{{ t(item.text) }}</p>
           </article>
         </div>
       </div>
@@ -557,7 +572,7 @@ useHead({
 
         <div class="dl-spec-groups">
           <div v-for="group in specs" :key="group.title" data-reveal>
-            <div class="dl-spec-group__title">{{ group.title }}</div>
+            <div class="dl-spec-group__title">{{ t(group.title) }}</div>
             <table class="dl-spec-table">
               <tbody>
                 <tr v-for="item in group.items" :key="item.label">
@@ -588,8 +603,8 @@ useHead({
 
         <div class="dl-faq">
           <details v-for="item in allFaq" :key="item.q" class="dl-faq__item" data-reveal>
-            <summary>{{ item.q }}</summary>
-            <div class="dl-faq__answer"><p>{{ item.a }}</p></div>
+            <summary>{{ t(item.q) }}</summary>
+            <div class="dl-faq__answer"><p>{{ t(item.a) }}</p></div>
           </details>
         </div>
       </div>
