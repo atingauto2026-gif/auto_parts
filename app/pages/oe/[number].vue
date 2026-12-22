@@ -20,7 +20,7 @@ definePageMeta({ key: (route) => route.fullPath })
 
 const route = useRoute()
 const config = useRuntimeConfig()
-const { lp, t } = useI18n()
+const { lp, t, locale } = useI18n()
 
 const { data: oeData } = await useFetch<OeResult>(
   () => `/api/oe/${encodeURIComponent(String(route.params.number ?? ''))}`,
@@ -71,21 +71,33 @@ const relatedOes = computed<string[]>(() => {
     .slice(0, 12)
 })
 
+const relatedCat = computed(() => {
+  const label = t(primary.value?.category || primary.value?.productType || 'automotive component')
+  return locale.value === 'en' ? label.toLowerCase() : label
+})
+
 // Data-driven summary: each OE page gets a distinct intro built from its own
 // category, model count, cross-reference count and part number. This reduces
 // template similarity without inventing facts or translating OE data.
 const oeSummary = computed(() => {
-  const name = primary.value?.category || primary.value?.productType || 'automotive component'
+  const nameLabel = t(primary.value?.category || primary.value?.productType || 'automotive component')
+  const name = locale.value === 'en' ? nameLabel.toLowerCase() : nameLabel
   const models = applicationList.value.length
   const refs = crossReferences.value.length
   const part = primary.value?.partNumber
-  const bits = [
-    `This page covers OE ${oe.value} — a ${name.toLowerCase()} supplied by VAKTRA`,
-    part ? `under part number ${part}` : '',
-    models ? `, with fitment data for ${models} vehicle application${models === 1 ? '' : 's'}` : '',
-    refs > 1 ? ` and ${refs} interchangeable OE references` : '',
-  ].filter(Boolean)
-  return `${bits.join('')}. All references are cross-checked by our team — confirm the number on your original part before ordering.`
+  const lead = [
+    t('This page covers OE {oe} — a {name} supplied by VAKTRA', { oe: oe.value, name }),
+    part ? t('under part number {part}', { part }) : '',
+  ].filter(Boolean).join(' ')
+  const tail = [
+    models
+      ? (models === 1
+          ? t('with fitment data for {n} vehicle application', { n: models })
+          : t('with fitment data for {n} vehicle applications', { n: models }))
+      : '',
+    refs > 1 ? t('and {n} interchangeable OE references', { n: refs }) : '',
+  ].filter(Boolean).join(' ')
+  return `${lead}${tail ? `, ${tail}` : ''}. ${t('All references are cross-checked by our team — confirm the number on your original part before ordering.')}`
 })
 
 /* --------------------------------------------------------------------- seo */
@@ -97,14 +109,16 @@ const absoluteHero = computed(() => {
 })
 
 const pageTitle = computed(() => {
-  const name = primary.value?.category || primary.value?.productType || 'Automotive part'
-  return `${oe.value} ${name} — cross-reference & fitment`
+  const name = t(primary.value?.category || primary.value?.productType || 'Automotive part')
+  return t('{oe} {name} — cross-reference & fitment', { oe: oe.value, name })
 })
 
 const metaDescription = computed(() => {
-  const name = primary.value?.category || 'automotive component'
+  const nameLabel = t(primary.value?.category || 'automotive component')
+  const name = locale.value === 'en' ? nameLabel.toLowerCase() : nameLabel
   const apps = primary.value?.applications?.split(/;\s*/)[0]?.trim()
-  const base = `OE ${oe.value} cross-reference. VAKTRA supplies a ${name.toLowerCase()} that replaces ${oe.value}${apps ? ` for ${apps}` : ''}. Wholesale pricing, MOQ and samples on request.`
+  const appsPart = apps ? t(' for {apps}', { apps }) : ''
+  const base = t('OE {oe} cross-reference. VAKTRA supplies a {name} that replaces {oe}{appsPart}. Wholesale pricing, MOQ and samples on request.', { oe: oe.value, name, appsPart })
   return base.length > 158 ? `${base.slice(0, 155).trimEnd()}…` : base
 })
 
@@ -135,7 +149,7 @@ const productLd = computed(() => ({
     '@type': 'Offer',
     url: `${config.public.siteUrl}/oe/${encodeURIComponent(oe.value)}`,
     seller: { '@type': 'Organization', name: 'VAKTRA' },
-    description: 'Wholesale price, MOQ, lead time and availability confirmed on quotation.',
+    description: t('Wholesale price, MOQ, lead time and availability confirmed on quotation.'),
   },
 }))
 
@@ -143,24 +157,24 @@ const productLd = computed(() => ({
 // FAQPage structured data, so the rendered page and the schema always agree.
 const faqList = computed(() => [
   {
-    q: `What does OE ${oe.value} fit?`,
+    q: t('What does OE {oe} fit?', { oe: oe.value }),
     a: applicationList.value.length
-      ? `OE ${oe.value} is referenced for ${applicationList.value.join('; ')}. Confirm fitment against your vehicle's OE number before ordering.`
-      : `OE ${oe.value} is a cross-referenced automotive component. Send us your vehicle details and we will confirm fitment.`,
+      ? t("OE {oe} is referenced for {apps}. Confirm fitment against your vehicle's OE number before ordering.", { oe: oe.value, apps: applicationList.value.join('; ') })
+      : t('OE {oe} is a cross-referenced automotive component. Send us your vehicle details and we will confirm fitment.', { oe: oe.value }),
   },
   {
-    q: `What does OE ${oe.value} cross-reference to?`,
+    q: t('What does OE {oe} cross-reference to?', { oe: oe.value }),
     a: crossReferences.value.length > 1
-      ? `OE ${oe.value} is interchangeable with ${crossReferences.value.slice(1).join(', ')}. The VAKTRA part number is ${primary.value?.partNumber || 'available on request'}.`
-      : `Contact us with OE ${oe.value} and we will confirm the exact interchangeable references and VAKTRA part number.`,
+      ? t('OE {oe} is interchangeable with {refs}. The VAKTRA part number is {part}.', { oe: oe.value, refs: crossReferences.value.slice(1).join(', '), part: primary.value?.partNumber || t('available on request') })
+      : t('Contact us with OE {oe} and we will confirm the exact interchangeable references and VAKTRA part number.', { oe: oe.value }),
   },
   {
-    q: `Can I buy OE ${oe.value} wholesale?`,
-    a: `Yes. VAKTRA supplies OE ${oe.value} replacements to distributors, importers and workshop chains. Use the quote links on this page to request pricing, MOQ, lead time and samples.`,
+    q: t('Can I buy OE {oe} wholesale?', { oe: oe.value }),
+    a: t('Yes. VAKTRA supplies OE {oe} replacements to distributors, importers and workshop chains. Use the quote links on this page to request pricing, MOQ, lead time and samples.', { oe: oe.value }),
   },
   {
-    q: `How do I confirm that OE ${oe.value} is right for my vehicle?`,
-    a: `Read the number stamped on your existing part and compare it with ${oe.value} above, check the interchangeable references in the table, then send us the number plus your vehicle make, model and year. Our team confirms compatibility before you order.`,
+    q: t('How do I confirm that OE {oe} is right for my vehicle?', { oe: oe.value }),
+    a: t('Read the number stamped on your existing part and compare it with {oe} above, check the interchangeable references in the table, then send us the number plus your vehicle make, model and year. Our team confirms compatibility before you order.', { oe: oe.value }),
   },
 ])
 
@@ -178,9 +192,9 @@ const breadcrumbLd = computed(() => ({
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: `${config.public.siteUrl}/` },
-    { '@type': 'ListItem', position: 2, name: 'Products', item: `${config.public.siteUrl}/products` },
-    { '@type': 'ListItem', position: 3, name: 'OE cross-reference', item: `${config.public.siteUrl}/oe` },
+    { '@type': 'ListItem', position: 1, name: t('Home'), item: `${config.public.siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: t('Products'), item: `${config.public.siteUrl}/products` },
+    { '@type': 'ListItem', position: 3, name: t('OE cross-reference'), item: `${config.public.siteUrl}/oe` },
     {
       '@type': 'ListItem',
       position: 4,
@@ -207,7 +221,8 @@ const quoteHref = computed(() =>
 )
 
 const whatsappHref = computed(() => {
-  const message = `Hello VAKTRA — I need a quote for OE ${oe.value}${primary.value?.partNumber ? ` (VAKTRA ${primary.value.partNumber})` : ''}. Please send pricing, MOQ and lead time.`
+  const part = primary.value?.partNumber ? ` (VAKTRA ${primary.value.partNumber})` : ''
+  const message = t('Hello VAKTRA — I need a quote for OE {oe}{part}. Please send pricing, MOQ and lead time.', { oe: oe.value, part })
   return `https://wa.me/${config.public.whatsapp}?text=${encodeURIComponent(message)}`
 })
 
@@ -219,9 +234,9 @@ function trackQuote() {
 <template>
   <div class="oe">
     <nav class="oe-crumbs v-container" aria-label="Breadcrumb">
-      <NuxtLink :to="lp('/')">Home</NuxtLink>
+      <NuxtLink :to="lp('/')">{{ t('Home') }}</NuxtLink>
       <span>/</span>
-      <NuxtLink :to="lp('/products')">Products</NuxtLink>
+      <NuxtLink :to="lp('/products')">{{ t('Products') }}</NuxtLink>
       <span>/</span>
       <NuxtLink :to="lp('/oe')">{{ t('OE cross-reference') }}</NuxtLink>
       <span>/</span>
@@ -230,21 +245,21 @@ function trackQuote() {
 
     <section class="pg-hero">
       <div class="v-container">
-        <span class="v-eyebrow">OE cross-reference</span>
+        <span class="v-eyebrow">{{ t('OE cross-reference') }}</span>
         <h1>OE {{ oe }}</h1>
         <p v-if="primary">
-          {{ primary.category }}{{ primary.partNumber ? ` · VAKTRA ${primary.partNumber}` : '' }}.
-          Confirm fitment below, or send us your vehicle details for a same-day check.
+          {{ t(primary.category || primary.productType || '') }}{{ primary.partNumber ? ` · VAKTRA ${primary.partNumber}` : '' }}.
+          {{ t('Confirm fitment below, or send us your vehicle details for a same-day check.') }}
         </p>
         <div class="oe-hero__actions">
-          <a :href="quoteHref" class="oe-btn" @click="trackQuote">Request a quote</a>
+          <a :href="quoteHref" class="oe-btn" @click="trackQuote">{{ t('Request a quote') }}</a>
           <a
             v-if="config.public.whatsapp"
             :href="whatsappHref"
             class="oe-btn oe-btn--ghost"
             target="_blank"
             rel="noopener"
-          >WhatsApp us</a>
+          >{{ t('WhatsApp us') }}</a>
         </div>
       </div>
     </section>
@@ -266,48 +281,48 @@ function trackQuote() {
               loading="lazy"
             >
             <div class="oe-product__body">
-              <span class="oe-label">VAKTRA equivalent</span>
+              <span class="oe-label">{{ t('VAKTRA equivalent') }}</span>
               <h2>{{ primary.partNumber || primary.title }}</h2>
               <p>{{ primary.title }}</p>
               <NuxtLink :to="lp(`/products/${primary.handle}`)" class="oe-link">
-                View full product page →
+                {{ t('View full product page →') }}
               </NuxtLink>
             </div>
           </div>
 
           <div v-if="applicationList.length" class="oe-block">
-            <h2>Vehicle applications</h2>
-            <p class="oe-note">Fitment for OE {{ oe }}. Always confirm against your vehicle's original number before ordering.</p>
+            <h2>{{ t('Vehicle applications') }}</h2>
+            <p class="oe-note">{{ t("Fitment for OE {oe}. Always confirm against your vehicle's original number before ordering.", { oe }) }}</p>
             <ul class="oe-apps">
               <li v-for="item in applicationList" :key="item">{{ item }}</li>
             </ul>
           </div>
 
           <div class="oe-block">
-            <h2>Cross-reference</h2>
-            <p class="oe-note">OE {{ oe }} is interchangeable with the references below. All are supplied under the same VAKTRA part.</p>
+            <h2>{{ t('Cross-reference') }}</h2>
+            <p class="oe-note">{{ t('OE {oe} is interchangeable with the references below. All are supplied under the same VAKTRA part.', { oe }) }}</p>
             <table class="oe-table">
               <thead>
-                <tr><th>Reference number</th><th>Type</th></tr>
+                <tr><th>{{ t('Reference number') }}</th><th>{{ t('Type') }}</th></tr>
               </thead>
               <tbody>
                 <tr v-for="(ref, index) in crossReferences" :key="ref">
                   <td><NuxtLink :to="lp(`/oe/${encodeURIComponent(ref)}`)">{{ ref }}</NuxtLink></td>
-                  <td>{{ index === 0 ? 'Requested OE' : 'Interchangeable OE' }}</td>
+                  <td>{{ index === 0 ? t('Requested OE') : t('Interchangeable OE') }}</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
           <div v-if="specList.length" class="oe-block">
-            <h2>Technical specifications</h2>
+            <h2>{{ t('Technical specifications') }}</h2>
             <ul class="oe-specs">
               <li v-for="item in specList" :key="item">{{ item }}</li>
             </ul>
           </div>
 
           <div v-if="products.length > 1" class="oe-block">
-            <h2>Also supplies OE {{ oe }}</h2>
+            <h2>{{ t('Also supplies OE {oe}', { oe }) }}</h2>
             <ul class="oe-others">
               <li v-for="p in products.slice(1)" :key="p.handle">
                 <NuxtLink :to="lp(`/products/${p.handle}`)">{{ p.partNumber || p.title }} — {{ p.category }}</NuxtLink>
@@ -316,17 +331,17 @@ function trackQuote() {
           </div>
 
           <div class="oe-block oe-how">
-            <h2>How to confirm fitment for OE {{ oe }}</h2>
+            <h2>{{ t('How to confirm fitment for OE {oe}', { oe }) }}</h2>
             <ol class="oe-steps">
-              <li>Read the original number stamped on your existing part and compare it with {{ oe }} above.</li>
-              <li>Check the interchangeable references in the cross-reference table — suppliers often use different codes for the same component.</li>
-              <li>Send us the number plus your vehicle make, model and year; our team confirms compatibility before you order.</li>
+              <li>{{ t('Read the original number stamped on your existing part and compare it with {oe} above.', { oe }) }}</li>
+              <li>{{ t('Check the interchangeable references in the cross-reference table — suppliers often use different codes for the same component.') }}</li>
+              <li>{{ t('Send us the number plus your vehicle make, model and year; our team confirms compatibility before you order.') }}</li>
             </ol>
           </div>
 
           <div v-if="relatedOes.length" class="oe-block oe-related">
             <h2>{{ t('More OE references for this category') }}</h2>
-            <p class="oe-note">Other {{ (primary?.category || primary?.productType || 'automotive component').toLowerCase() }} references in the VAKTRA catalogue.</p>
+            <p class="oe-note">{{ t('Other {cat} references in the VAKTRA catalogue.', { cat: relatedCat }) }}</p>
             <ul class="oe-related__list">
               <li v-for="ref in relatedOes" :key="ref">
                 <NuxtLink :to="lp(`/oe/${encodeURIComponent(ref)}`)">{{ ref }}</NuxtLink>
@@ -348,18 +363,18 @@ function trackQuote() {
 
         <aside class="oe-aside">
           <div class="oe-quote">
-            <h3>Get a quote for OE {{ oe }}</h3>
-            <p>Wholesale pricing, MOQ, lead time and samples — send your target volume and we reply with a written quotation.</p>
-            <a :href="quoteHref" class="oe-btn" @click="trackQuote">Request a quote</a>
+            <h3>{{ t('Get a quote for OE {oe}', { oe }) }}</h3>
+            <p>{{ t('Wholesale pricing, MOQ, lead time and samples — send your target volume and we reply with a written quotation.') }}</p>
+            <a :href="quoteHref" class="oe-btn" @click="trackQuote">{{ t('Request a quote') }}</a>
             <a
               v-if="config.public.whatsapp"
               :href="whatsappHref"
               class="oe-btn oe-btn--ghost"
               target="_blank"
               rel="noopener"
-            >Chat on WhatsApp</a>
+            >{{ t('Chat on WhatsApp') }}</a>
             <p v-if="config.public.email" class="oe-quote__mail">
-              Or email <a :href="`mailto:${config.public.email}?subject=Quote%20for%20OE%20${encodeURIComponent(oe)}`">{{ config.public.email }}</a>
+              {{ t('Or email') }} <a :href="`mailto:${config.public.email}?subject=Quote%20for%20OE%20${encodeURIComponent(oe)}`">{{ config.public.email }}</a>
             </p>
           </div>
         </aside>
