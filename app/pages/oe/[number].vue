@@ -13,8 +13,8 @@ type OeResult = {
   oe: string
   products: OeProduct[]
   crossReferences: string[]
+  relatedOes: string[]
 }
-interface OeGroup { category: string; entries: Array<{ oe: string; partNumber: string; handle: string }> }
 
 definePageMeta({ key: (route) => route.fullPath })
 
@@ -27,13 +27,9 @@ const { data: oeData } = await useFetch<OeResult>(
   { key: `oe-detail-${String(route.params.number ?? '')}` },
 )
 
-// Full grouped index: used to link this OE page to other references in the
-// SAME category. Previously an OE page only linked to its own product's
-// cross-references, leaving ~50 isolated clusters with no path between them.
-const { data: oeIndexData } = await useFetch<{ groups: OeGroup[]; total: number }>(
-  '/api/oe-index',
-  { key: 'oe-index-related' },
-)
+// Same-category links are returned by /api/oe/[number] itself (see that
+// handler). Previously the page fetched the full 21 KB grouped index here on
+// every SSR, which doubled the CPU cost and caused 1102 errors on cold cache.
 
 if (!oeData.value) {
   throw createError({ statusCode: 404, statusMessage: 'OE reference not found', fatal: true })
@@ -58,18 +54,7 @@ const specList = computed(() =>
     .filter(Boolean),
 )
 
-const relatedOes = computed<string[]>(() => {
-  const category = primary.value?.category || primary.value?.productType || ''
-  if (!category) return []
-  const group = (oeIndexData.value?.groups ?? []).find((g) => g.category === category)
-  if (!group) return []
-  const norm = (v: string) => String(v || '').trim().replace(/\s+/g, '').toUpperCase()
-  const own = new Set(crossReferences.value.map(norm))
-  return group.entries
-    .map((e) => e.oe)
-    .filter((oe) => !own.has(norm(oe)))
-    .slice(0, 12)
-})
+const relatedOes = computed<string[]>(() => oeData.value?.relatedOes ?? [])
 
 const relatedCat = computed(() => {
   const label = t(primary.value?.category || primary.value?.productType || 'automotive component')
