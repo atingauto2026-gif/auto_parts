@@ -40,21 +40,49 @@ export function normOe(value: string): string {
   return String(value || '').trim().replace(/\s+/g, '').toUpperCase()
 }
 
-/** Build a lookup from every OE reference to the product(s) that carry it. */
+/**
+ * Build a lookup from every OE reference to the product(s) that carry it.
+ *
+ * Parsing all 50 products and ~291 references on every request was the single
+ * largest CPU cost of an OE page SSR (Cloudflare Workers Free allows only
+ * 10 ms CPU per request, and a cold-cache OE page was hitting error 1102).
+ * Cache the parsed index inside the isolate for a short TTL and de-duplicate
+ * concurrent rebuilds. Product data changes are rare; 5 minutes keeps the
+ * index fresh enough while removing the repeated parsing cost.
+ */
+const INDEX_TTL_MS = 5 * 60 * 1000
+let cachedIndex: Map<string, OeMatch[]> | null = null
+let cachedAt = 0
+let pendingIndex: Promise<Map<string, OeMatch[]>> | null = null
+
 export async function buildOeIndex(event: H3Event): Promise<Map<string, OeMatch[]>> {
-  const { products } = await listProducts(event)
-  const index = new Map<string, OeMatch[]>()
-  for (const product of products) {
-    const parsed = parseProductOe(product)
-    for (const oe of parsed.oeNumbers) {
-      const key = normOe(oe)
-      if (!key) continue
-      const bucket = index.get(key) ?? []
-      if (!bucket.some((m) => m.product.handle === product.handle)) {
-        bucket.push({ product, parsed })
+  const now = Date.now()
+  if (cachedIndex && now - cachedAt < INDEX_TTL_MS) return cachedIndex
+  if (pendingIndex) return pendingIndex
+
+  pendingIndex = (async () => {
+    const { products } = await listProducts(event)
+    const index = new Map<string, OeMatch[]>()
+    for (const product of products) {
+      const parsed = parseProductOe(product)
+      for (const oe of parsed.oeNumbers) {
+        const key = normOe(oe)
+        if (!key) continue
+        const bucket = index.get(key) ?? []
+        if (!bucket.some((m) => m.product.handle === product.handle)) {
+          bucket.push({ product, parsed })
+        }
+        index.set(key, bucket)
       }
-      index.set(key, bucket)
     }
+    cachedIndex = index
+    cachedAt = Date.now()
+    return index
+  })()
+
+  try {
+    return await pendingIndex
+  } finally {
+    pendingIndex = null
   }
-  return index
 }
