@@ -14,6 +14,7 @@ interface OeResult {
     specs: string
   }[]
   crossReferences: string[]
+  relatedOes: string[]
 }
 
 export default defineEventHandler(async (event): Promise<OeResult> => {
@@ -51,6 +52,22 @@ export default defineEventHandler(async (event): Promise<OeResult> => {
     specs: parsed.specs,
   }))
 
+  // Same-category OE references were previously computed in the page by
+  // fetching the full grouped /api/oe-index (21 KB) on EVERY SSR. Doing it
+  // here reuses the index we already built, so an OE page now needs only one
+  // API call instead of two, and ships ~21 KB less payload.
+  const category = matches[0]?.parsed.category || matches[0]?.product.productType || 'Automotive component'
+  const own = new Set(crossReferences.map(normOe))
+  const relatedOes: string[] = []
+  for (const [key, bucket] of index) {
+    if (own.has(key)) continue
+    const first = bucket[0]
+    if (!first) continue
+    const bucketCategory = first.parsed.category || first.product.productType || 'Automotive component'
+    if (bucketCategory === category) relatedOes.push(key)
+  }
+  relatedOes.sort((a, b) => a.localeCompare(b))
+
   setHeader(event, 'cache-control', 'public, max-age=300, s-maxage=3600')
-  return { oe: raw, products, crossReferences }
+  return { oe: raw, products, crossReferences, relatedOes: relatedOes.slice(0, 12) }
 })
