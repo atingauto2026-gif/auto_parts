@@ -1,5 +1,17 @@
+import type { H3Event } from 'h3'
 import { db, dbAsUser, supabaseConfig } from '../../utils/supabase'
 import { authConfig, requireAdmin } from '../../utils/admin-auth'
+
+function publicSupabaseUrl(event: H3Event) {
+  const env = (event.context as any).cloudflare?.env ?? {}
+  for (const name of ['NUXT_PUBLIC_SUPABASE_URL', 'SUPABASE_PUBLIC_URL']) {
+    const value = env[name] ?? (typeof process !== 'undefined' ? process.env?.[name] : undefined)
+    if (value != null && String(value).trim()) return String(value).trim().replace(/\/$/, '')
+  }
+  const config = useRuntimeConfig(event) as { public?: Record<string, unknown> }
+  const value = config.public?.supabaseUrl
+  return value != null && String(value).trim() ? String(value).trim().replace(/\/$/, '') : ''
+}
 
 type CsvRow = Record<string, string>
 
@@ -57,7 +69,7 @@ function parseImages(value: string): string[] {
   }
 }
 
-async function storeImage(sourceUrl: string, factoryNo: string, index: number, baseUrl: string, publishableKey: string, storageToken: string) {
+async function storeImage(sourceUrl: string, factoryNo: string, index: number, baseUrl: string, publishableKey: string, storageToken: string, publicBaseUrl = baseUrl) {
   const parsed = new URL(sourceUrl)
   if (parsed.protocol !== 'https:' || parsed.hostname !== 'hd.muhz.net') throw new Error('Image URL host is not allowed')
   const response = await fetch(sourceUrl, { headers: { 'User-Agent': 'VAKTRACatalogImporter/1.0' } })
@@ -74,12 +86,13 @@ async function storeImage(sourceUrl: string, factoryNo: string, index: number, b
     body: bytes,
   })
   if (!upload.ok) throw new Error(`Storage upload failed: ${(await upload.text()).slice(0, 160)}`)
-  return { url: `${baseUrl}/storage/v1/object/public/product-images/${objectPath}`, altText: factoryNo, width: null, height: null }
+  return { url: `${publicBaseUrl}/storage/v1/object/public/product-images/${objectPath}`, altText: factoryNo, width: null, height: null }
 }
 
 export default defineEventHandler(async (event) => {
   const { accessToken } = await requireAdmin(event)
   const { url: baseUrl, key: publishableKey } = authConfig(event)
+  const publicBaseUrl = publicSupabaseUrl(event) || baseUrl
   const storageToken = accessToken || supabaseConfig(event).key
   const writeProducts = <T>(table: string, options: { method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; query?: Record<string, string>; body?: unknown; prefer?: string } = {}) =>
     accessToken ? dbAsUser<T>(event, accessToken, table, options) : db<T>(event, table, options)
@@ -120,7 +133,7 @@ export default defineEventHandler(async (event) => {
     const warnings: string[] = []
     for (const [index, imageUrl] of imageUrls.slice(0, 12).entries()) {
       try {
-        const stored = await storeImage(imageUrl, factoryNo, index, baseUrl, publishableKey, storageToken)
+        const stored = await storeImage(imageUrl, factoryNo, index, baseUrl, publishableKey, storageToken, publicBaseUrl)
         images.push(stored)
         imageCount++
       } catch (error) {
