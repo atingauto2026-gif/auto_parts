@@ -127,13 +127,14 @@ useSeoMeta({
 
     <section class="home-callout">
       <div class="home-callout__image">
-        <!-- Own product line-up (same photo as the hero, cropped to the sensors
-             with object-position). Replaces the old Unsplash workshop shot. -->
+        <!-- Toyota RAV4, the world's best-selling SUV — the kind of car the parts
+             on this site are fitted to. Photo: Stephen Andrews / Pexels (Pexels
+             licence, free for commercial use, no attribution required). -->
         <img
-          src="/og/hero-sensors.webp"
-          :alt="t('Automotive sensors and switches from the VAKTRA range')"
+          src="/home/toyota-rav4.webp"
+          :alt="t('Toyota RAV4 — one of the world\'s best-selling cars')"
           width="1600"
-          height="1000"
+          height="1065"
           loading="lazy"
         >
       </div>
@@ -252,8 +253,8 @@ useSeoMeta({
 }
 .home-stat span { color: rgba(255,255,255,.6); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .home-callout { display: grid; min-height: 480px; grid-template-columns: 1fr 1fr; background: #151d23; color: #fff; }
-.home-callout__image { min-height: 380px; background: #000; }
-.home-callout__image img { width: 100%; height: 100%; object-fit: cover; object-position: right center; }
+.home-callout__image { min-height: 380px; background: #151d23; }
+.home-callout__image img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .home-callout__copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: clamp(38px, 7vw, 96px); }
 .home-callout h2 { margin-top: 19px; font-size: clamp(3rem, 5.2vw, 5.7rem); line-height: .88; letter-spacing: -.05em; text-transform: uppercase; }
 .home-callout__copy > p:not(.home-kicker) { max-width: 420px; margin-top: 19px; color: rgba(255,255,255,.67); font-size: 14px; }
