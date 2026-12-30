@@ -13,9 +13,9 @@ const ogImage = `${config.public.siteUrl}/og/og-cover.jpg`
 
 useSeoMeta({
   title: () => t('About us'),
-  description: () => t('VAKTRA is the export and trading company behind our own Wenzhou factory — automotive sensors, switches and control components manufactured since 1999, OE-referenced and fitment-checked.'),
+  description: () => t('VAKTRA is the export brand of Wenzhou Hongzhen Auto Parts Co., Ltd. — automotive sensors, switches and control components made in our Rui\'an factory since 1999, OE-referenced and fitment-checked.'),
   ogTitle: () => t('About VAKTRA'),
-  ogDescription: () => t('OE-referenced automotive sensors and control components, produced in our own factory and verified against OE and application data before listing.'),
+  ogDescription: () => t('OE-referenced automotive sensors and control components, produced in our own factory since 1999 and verified against OE and application data before listing.'),
   ogType: 'website',
   ogImage,
 })
@@ -46,7 +46,7 @@ const principles = computed(() => [
       <div class="v-container">
         <span class="v-eyebrow">{{ t('About VAKTRA') }}</span>
         <h1>{{ t('Your automotive') }} <br> {{ t('sensor supplier.') }}</h1>
-        <p>{{ t('VAKTRA is the export company behind a Wenzhou factory building automotive sensors, switches and control components since 1999 — supplying distributors, importers and workshop chains.') }}</p>
+        <p>{{ t('VAKTRA is the export brand of Wenzhou Hongzhen Auto Parts Co., Ltd. — the trading company set up in 2025 by the same owners as our factory in Rui\'an, where automotive sensors, switches and control components have been manufactured since 1999.') }}</p>
       </div>
     </section>
 
@@ -58,7 +58,7 @@ const principles = computed(() => [
         </div>
         <div class="about-intro__copy">
           <p>
-            {{ t('VAKTRA is a Wenzhou trading and export company incorporated in 2025, set up to serve international buyers of the products made by our own factory in Rui\'an — manufacturing automotive sensors, switches and control components since 1999. We verify every part number against OE references and application data, and quote with complete commercial terms.') }}
+            {{ t('Our factory in Rui\'an has been manufacturing automotive sensors, switches and control components since 1999. In 2025 the same owners set up Wenzhou Hongzhen Auto Parts Co., Ltd. to handle export sales directly, and VAKTRA is the brand it sells under. Same workshop, same people, same quality control — plus a dedicated export team for international buyers.') }}
           </p>
           <p>
             {{ t('Our catalogue is deliberately compact — six specialist categories instead of ten thousand listings — so that fitment data, stock position and packing quality are things we can stand behind on every order.') }}
@@ -77,7 +77,8 @@ const principles = computed(() => [
           </p>
           <div class="about-factory__stats">
             <div><strong>1999</strong><span>{{ t('Founded') }}</span></div>
-            <div><strong>25+</strong><span>{{ t('Years machining') }}</span></div>
+            <div><strong>25+</strong><span>{{ t('Years experience') }}</span></div>
+            <div><strong>50+</strong><span>{{ t('Team members') }}</span></div>
             <div><strong>1</strong><span>{{ t('Workshop, no agents') }}</span></div>
           </div>
         </div>
@@ -109,13 +110,43 @@ const principles = computed(() => [
       </div>
     </section>
 
+    <section class="about-testing">
+      <div class="v-container about-testing__inner">
+        <figure class="about-testing__figure">
+          <!-- 2026-12-30 testing photo. Falls back to the existing bench shot
+               if testing-bench.jpg has not been uploaded to the server yet. -->
+          <img
+            src="/factory/testing-bench.jpg"
+            :alt="t('Testing a switch on the test bench')"
+            width="1200"
+            height="1600"
+            loading="lazy"
+            onerror="this.onerror=null;this.src='/factory/pressure-bench.webp'"
+          >
+          <figcaption>{{ t('Test bench, Rui\'an workshop') }}</figcaption>
+        </figure>
+        <div class="about-testing__copy">
+          <span class="v-eyebrow">{{ t('Testing') }}</span>
+          <h2>{{ t('Tested') }}<br><em>{{ t('before it is packed.') }}</em></h2>
+          <p>
+            {{ t('Thermo switches and pressure switches are checked on this bench in our Rui\'an workshop — switch point, pressure and thread fit — before they go into stock. This is the actual bench the parts are tested on, not a stock photo.') }}
+          </p>
+          <div class="about-testing__badges">
+            <div><strong>{{ t('Test bench') }}</strong><span>{{ t('Switch point, pressure and thread fit') }}</span></div>
+            <div><strong>{{ t('Hand-tested') }}</strong><span>{{ t('One part at a time') }}</span></div>
+            <div><strong>{{ t('Rui\'an workshop') }}</strong><span>{{ t('Assembled and tested on site') }}</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section v-if="hasCompanyFacts" class="v-section about-facts" :aria-label="t('Company information')">
       <div class="v-container">
         <span class="v-eyebrow">{{ t('Company facts') }}</span>
         <dl class="about-facts__grid">
           <div v-if="company.legalName"><dt>{{ t('Registered name') }}</dt><dd>{{ company.legalName }}</dd></div>
           <div v-if="company.foundedYear"><dt>{{ t('Company incorporated') }}</dt><dd>{{ company.foundedYear }}</dd></div>
-          <div v-if="company.factorySince"><dt>{{ t('Our own factory since') }}</dt><dd>{{ company.factorySince }}</dd></div>
+          <div v-if="company.factorySince"><dt>{{ t('Factory established') }}</dt><dd>{{ company.factorySince }}</dd></div>
           <div v-if="company.markets"><dt>{{ t('Export markets') }}</dt><dd>{{ company.markets }}</dd></div>
           <div v-if="company.addressLine"><dt>{{ t('Registered address') }}</dt><dd>{{ company.addressLine }}</dd></div>
           <div v-if="company.registrationNo"><dt>{{ t('Registration no.') }}</dt><dd>{{ company.registrationNo }}</dd></div>
@@ -186,6 +217,18 @@ const principles = computed(() => [
 .about-craft__badges > div { padding: 14px 10px; border: 1px solid rgba(255,255,255,.16); border-radius: 8px; text-align: center; }
 .about-craft__badges strong { display: block; font-size: 13px; }
 .about-craft__badges span { display: block; margin-top: 4px; color: rgba(255,255,255,.5); font-size: 11px; }
+.about-testing { padding: clamp(64px, 8vw, 100px) 0; background: #fff; }
+.about-testing__inner { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+.about-testing__figure { position: relative; margin: 0; overflow: hidden; border-radius: 10px; background: #0f1519; }
+.about-testing__figure img { width: 100%; height: 480px; object-fit: cover; object-position: center 62%; display: block; }
+.about-testing__figure figcaption { position: absolute; inset: auto 0 0; padding: 40px 18px 16px; color: #fff; background: linear-gradient(transparent, rgba(10,14,18,.88)); font-size: 13px; }
+.about-testing h2 { margin-top: 15px; font-size: clamp(2.2rem, 4vw, 3.6rem); line-height: .98; text-transform: uppercase; }
+.about-testing h2 em { color: var(--v-green); font-style: normal; }
+.about-testing__copy > p { margin-top: 20px; max-width: 560px; color: var(--v-ink-soft); font-size: 15px; line-height: 1.75; }
+.about-testing__badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 28px; }
+.about-testing__badges > div { padding: 14px 10px; border: 1px solid rgba(17,17,16,.14); border-radius: 8px; text-align: center; }
+.about-testing__badges strong { display: block; font-size: 13px; }
+.about-testing__badges span { display: block; margin-top: 4px; color: var(--v-ink-soft); font-size: 11px; }
 .about-intro { display: grid; grid-template-columns: .9fr 1.1fr; gap: 60px; align-items: start; }
 .about-intro h2, .about-principles__head h2, .about-next h2 { margin-top: 17px; font-size: clamp(2.2rem, 4vw, 3.8rem); line-height: .98; text-transform: uppercase; }
 .about-intro__copy { display: grid; gap: 18px; max-width: 620px; color: var(--v-ink-soft); font-size: 15px; }
@@ -207,9 +250,10 @@ const principles = computed(() => [
 .about-next__contact { color: var(--v-ink-soft); font-size: 13px; }
 .about-next__contact:hover { color: var(--v-green); }
 @media (max-width: 720px) {
-  .about-factory__inner, .about-craft__inner { grid-template-columns: 1fr; gap: 28px; }
+  .about-factory__inner, .about-craft__inner, .about-testing__inner { grid-template-columns: 1fr; gap: 28px; }
   .about-factory__figure img, .about-craft__figure img { height: 300px; }
-  .about-craft__badges { grid-template-columns: 1fr; }
+  .about-testing__figure img { height: 380px; }
+  .about-craft__badges, .about-testing__badges { grid-template-columns: 1fr; }
   .about-intro { grid-template-columns: 1fr; gap: 24px; }
   .about-facts__grid { grid-template-columns: 1fr; }
   .about-principles__grid { grid-template-columns: 1fr; }

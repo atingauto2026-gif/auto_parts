@@ -21,6 +21,7 @@ definePageMeta({ key: (route) => route.fullPath })
 const route = useRoute()
 const config = useRuntimeConfig()
 const { lp, t, locale } = useI18n()
+const { localizeSpecLine } = useSpecText()
 
 const { data: oeData } = await useFetch<OeResult>(
   () => `/api/oe/${encodeURIComponent(String(route.params.number ?? ''))}`,
@@ -268,7 +269,7 @@ function trackQuote() {
             <div class="oe-product__body">
               <span class="oe-label">{{ t('VAKTRA equivalent') }}</span>
               <h2>{{ primary.partNumber || primary.title }}</h2>
-              <p>{{ primary.title }}</p>
+              <p>{{ primary.partNumber }} — {{ t(primary.category || primary.productType || '') }}</p>
               <NuxtLink :to="lp(`/products/${primary.handle}`)" class="oe-link">
                 {{ t('View full product page →') }}
               </NuxtLink>
@@ -302,7 +303,7 @@ function trackQuote() {
           <div v-if="specList.length" class="oe-block">
             <h2>{{ t('Technical specifications') }}</h2>
             <ul class="oe-specs">
-              <li v-for="item in specList" :key="item">{{ item }}</li>
+              <li v-for="item in specList" :key="item">{{ localizeSpecLine(item) }}</li>
             </ul>
           </div>
 
@@ -310,7 +311,7 @@ function trackQuote() {
             <h2>{{ t('Also supplies OE {oe}', { oe }) }}</h2>
             <ul class="oe-others">
               <li v-for="p in products.slice(1)" :key="p.handle">
-                <NuxtLink :to="lp(`/products/${p.handle}`)">{{ p.partNumber || p.title }} — {{ p.category }}</NuxtLink>
+                <NuxtLink :to="lp(`/products/${p.handle}`)">{{ p.partNumber || p.title }} — {{ t(p.category) }}</NuxtLink>
               </li>
             </ul>
           </div>

@@ -39,9 +39,9 @@ useHead({
 <template>
   <div class="oe-hub">
     <nav class="oe-hub__crumbs v-container" aria-label="Breadcrumb">
-      <NuxtLink :to="lp('/')">Home</NuxtLink>
+      <NuxtLink :to="lp('/')">{{ t('Home') }}</NuxtLink>
       <span>/</span>
-      <NuxtLink :to="lp('/products')">Products</NuxtLink>
+      <NuxtLink :to="lp('/products')">{{ t('Products') }}</NuxtLink>
       <span>/</span>
       <span aria-current="page">{{ t('OE cross-reference') }}</span>
     </nav>
@@ -63,7 +63,7 @@ useHead({
     <section class="v-section">
       <div class="v-container">
         <div v-for="group in groups" :key="group.category" class="oe-hub__group">
-          <h2>{{ group.category }}</h2>
+          <h2>{{ t(group.category) }}</h2>
           <p class="oe-hub__count">{{ group.entries.length }} {{ t('OE numbers') }}</p>
           <ul class="oe-hub__list">
             <li v-for="entry in group.entries" :key="entry.oe">

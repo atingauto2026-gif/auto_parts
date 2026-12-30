@@ -21,32 +21,32 @@ const blocks = computed(() => [
   {
     number: '01',
     title: t('Orders & MOQ'),
-    body: trade.moq || t('MOQs are confirmed per part number at quotation. Trial orders are welcome — tell us your target volume and we will confirm what is possible.'),
+    body: trade.moq ? t(trade.moq) : t('MOQs are confirmed per part number at quotation. Trial orders are welcome — tell us your target volume and we will confirm what is possible.'),
   },
   {
     number: '02',
     title: t('Lead time'),
-    body: trade.leadTime || t('Lead time is confirmed with every order acknowledgement and depends on the part number and quantity.'),
+    body: trade.leadTime ? t(trade.leadTime) : t('Lead time is confirmed with every order acknowledgement and depends on the part number and quantity.'),
   },
   {
     number: '03',
     title: t('Incoterms & shipping'),
-    body: trade.incoterms || t('We quote on the Incoterms that suit your logistics — typically FOB from a major Chinese port, with CIF or EXW on request.'),
+    body: trade.incoterms ? t(trade.incoterms) : t('We quote on the Incoterms that suit your logistics — typically FOB from a major Chinese port, with CIF or EXW on request.'),
   },
   {
     number: '04',
     title: t('Payment'),
-    body: trade.paymentTerms || t('Payment terms are confirmed at quotation. Bank transfer (T/T) is supported; other terms can be discussed for established programmes.'),
+    body: trade.paymentTerms ? t(trade.paymentTerms) : t('Payment terms are confirmed at quotation. Bank transfer (T/T) is supported; other terms can be discussed for established programmes.'),
   },
   {
     number: '05',
     title: t('Quality & warranty'),
-    body: trade.warranty || t('Warranty terms are stated on the quotation for each order and cover manufacturing defects.'),
+    body: trade.warranty ? t(trade.warranty) : t('Warranty terms are stated on the quotation for each order and cover manufacturing defects.'),
   },
   {
     number: '06',
     title: t('Samples'),
-    body: trade.samples || t('Samples are available for fitment verification before volume orders — mention it in your enquiry.'),
+    body: trade.samples ? t(trade.samples) : t('Samples are available for fitment verification before volume orders — mention it in your enquiry.'),
   },
 ])
 
@@ -66,7 +66,6 @@ const quotationIncludes = computed(() => [
       <div class="v-container">
         <span class="v-eyebrow">{{ t('Trade terms') }}</span>
         <h1>{{ t('Trade') }} <br> {{ t('terms.') }}</h1>
-        <p>{{ t('Wholesale buyers should not have to ask for the basics. Here is how we work — and every quotation confirms the details in writing.') }}</p>
       </div>
     </section>
 

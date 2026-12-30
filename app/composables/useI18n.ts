@@ -14,6 +14,8 @@
  * - Interpolation: t('Search: {query}', { query }) replaces {placeholders}.
  */
 import { messages, LOCALES, type Locale } from '~/i18n/messages'
+import { extraMessages as extraDeFr } from '~/i18n/messages-extra-de-fr'
+import { extraMessages as extraItEs } from '~/i18n/messages-extra-it-es'
 
 export type { Locale }
 
@@ -47,8 +49,10 @@ export function useI18n() {
   function t(key: string, params?: Record<string, string | number>): string {
     let out = key
     if (locale.value !== 'en') {
-      const dict = messages[locale.value as Exclude<Locale, 'en'>]
-      out = dict?.[key] ?? key
+      const lang = locale.value as Exclude<Locale, 'en'>
+      // messages.ts is generated from scripts/gen_i18n.py; messages-extra.ts holds
+      // rows added later and overrides the generated table where keys collide.
+      out = extraDeFr[lang]?.[key] ?? extraItEs[lang]?.[key] ?? messages[lang]?.[key] ?? key
     }
     if (params) {
       for (const [k, v] of Object.entries(params)) {

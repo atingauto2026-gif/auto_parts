@@ -8,7 +8,7 @@ export default defineNuxtConfig({
  // our OWN factory has been manufacturing since 1999 (NOT a partner factory).
  //
  // Still intentionally EMPTY — do not guess, buyers verify these:
- //   - trade.*  MOQ / lead time / Incoterms / payment / warranty / samples
+ //   - trade.paymentTerms (MOQ / lead time / Incoterms / warranty / samples are filled, 2026-12-30)
  //   - company.registrationNo, company.vatId  (from the business licence)
  //   - siteUrl, storeDomain, email: the custom domain and the domain-based
  //     email address will be supplied later. Until then the site keeps the
@@ -44,12 +44,14 @@ export default defineNuxtConfig({
     sameAs:'https://www.linkedin.com/company/vaktra-auto-parts/',
    },
    trade:{ // commercial terms — shown on /trade-terms; empty = neutral wording
-    moq:'',
-    leadTime:'',
-    incoterms:'',
+    // Confirmed by the owner 2026-12-30. Keep the wording in sync with the
+    // translation table (scripts/gen_i18n.py) so /de /fr /it /es stay localised.
+    moq:'MOQ is one carton per part number.',
+    leadTime:'Lead time is about 24 days for items that are not in stock.',
+    incoterms:'FOB Ningbo.',
     paymentTerms:'',
-    warranty:'',
-    samples:'',
+    warranty:'12-month warranty covering manufacturing defects.',
+    samples:'Samples are charged, and the sample fee is deducted from your order payment.',
    },
   }
  },

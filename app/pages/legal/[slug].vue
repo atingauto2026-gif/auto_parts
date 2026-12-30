@@ -21,14 +21,14 @@ const imprintFacts = computed(() => [
   { label: t('Registration no.'), value: company?.registrationNo },
   { label: t('VAT / EORI'), value: company?.vatId },
   { label: t('Company incorporated'), value: company?.foundedYear },
-  { label: t('Our own factory since'), value: company?.factorySince },
+  { label: t('Factory established'), value: company?.factorySince },
   { label: t('Email'), value: config.public.email },
   { label: t('Telephone / WhatsApp'), value: config.public.phone },
 ].filter(item => Boolean(item.value)))
 
-// Legal body paragraphs are intentionally kept in English (the binding source
-// language). Only the interface frame — titles, nav labels, section headings,
-// meta and form labels — is translated.
+// Legal body text is translated like the rest of the site. English remains
+// the binding source language; if a translation is ever missing, t() falls
+// back to the English text.
 const docs = computed<Record<string, {
   navLabel: string
   title: string
@@ -43,27 +43,27 @@ const docs = computed<Record<string, {
       {
         heading: t('What we collect'),
         paras: [
-          'When you send an enquiry through this site, we receive the details you choose to share: your name, business email, company name, country or target market, phone or WhatsApp number, the part numbers you are interested in, and the content of your message.',
-          'We do not run advertising trackers on this site. Server logs are kept only for security and availability purposes.',
+          t('When you send an enquiry through this site, we receive the details you choose to share: your name, business email, company name, country or target market, phone or WhatsApp number, the part numbers you are interested in, and the content of your message.'),
+          t('We do not run advertising trackers on this site. Server logs are kept only for security and availability purposes.'),
         ],
       },
       {
         heading: t('How we use it'),
         paras: [
-          'We use enquiry details for one purpose: to answer your enquiry — checking stock, preparing quotations and corresponding with you about your requirement.',
-          'We do not sell or rent your data, and we do not add you to marketing lists without your consent.',
+          t('We use enquiry details for one purpose: to answer your enquiry — checking stock, preparing quotations and corresponding with you about your requirement.'),
+          t('We do not sell or rent your data, and we do not add you to marketing lists without your consent.'),
         ],
       },
       {
         heading: t('Retention and sharing'),
         paras: [
-          'Enquiry details are kept only as long as needed to handle your enquiry and any resulting business. We share data only with the service providers required to operate this site and our order process, and only to the extent necessary.',
+          t('Enquiry details are kept only as long as needed to handle your enquiry and any resulting business. We share data only with the service providers required to operate this site and our order process, and only to the extent necessary.'),
         ],
       },
       {
         heading: t('Your choices'),
         paras: [
-          'You can ask us at any time to confirm, correct or delete the details you have sent us. Use the contact page and we will handle it directly.',
+          t('You can ask us at any time to confirm, correct or delete the details you have sent us. Use the contact page and we will handle it directly.'),
         ],
       },
     ],
@@ -71,36 +71,36 @@ const docs = computed<Record<string, {
   terms: {
     navLabel: t('Terms of sale'),
     title: t('Terms of sale'),
-    description: 'The commercial framework for orders placed with VAKTRA.',
+    description: t('The commercial framework for orders placed with VAKTRA.'),
     sections: [
       {
-        heading: 'Scope',
+        heading: t('Scope'),
         paras: [
-          'These terms describe the general framework for wholesale orders. The quotation and order confirmation for each transaction state the binding details — prices, MOQ, lead time, Incoterms, payment and warranty — and take precedence where they differ.',
+          t('These terms describe the general framework for wholesale orders. The quotation and order confirmation for each transaction state the binding details — prices, MOQ, lead time, Incoterms, payment and warranty — and take precedence where they differ.'),
         ],
       },
       {
-        heading: 'Quotations and orders',
+        heading: t('Quotations and orders'),
         paras: [
-          'Quotations are valid for the period stated on the quotation. An order becomes binding when we issue the order confirmation, which restates the agreed specifications and terms.',
+          t('Quotations are valid for the period stated on the quotation. An order becomes binding when we issue the order confirmation, which restates the agreed specifications and terms.'),
         ],
       },
       {
-        heading: 'Prices, payment and delivery',
+        heading: t('Prices, payment and delivery'),
         paras: [
-          'Prices are quoted in the currency and Incoterms stated on the quotation. Payment terms are confirmed at quotation and on the order confirmation. Lead times are confirmed with the order acknowledgement.',
+          t('Prices are quoted in the currency and Incoterms stated on the quotation. Payment terms are confirmed at quotation and on the order confirmation. Lead times are confirmed with the order acknowledgement.'),
         ],
       },
       {
-        heading: 'Warranty and claims',
+        heading: t('Warranty and claims'),
         paras: [
-          'Warranty terms for each order are stated on the order confirmation and cover manufacturing defects. If a quality issue arises, notify us promptly after receipt so we can review it and agree on a remedy.',
+          t('Warranty terms for each order are stated on the order confirmation and cover manufacturing defects. If a quality issue arises, notify us promptly after receipt so we can review it and agree on a remedy.'),
         ],
       },
       {
-        heading: 'Governing terms',
+        heading: t('Governing terms'),
         paras: [
-          'The governing law and dispute-resolution venue for a transaction are stated on the order confirmation for that transaction.',
+          t('The governing law and dispute-resolution venue for a transaction are stated on the order confirmation for that transaction.'),
         ],
       },
     ],
@@ -109,15 +109,15 @@ const docs = computed<Record<string, {
     navLabel: t('Imprint'),
     title: t('Imprint'),
     description: company?.legalName
-      ? `Company registration and contact information for ${company.legalName}.`
-      : 'Company registration and contact information.',
+      ? t('Company registration and contact information for {name}.', { name: company.legalName })
+      : t('Company registration and contact information.'),
     sections: [
       {
         heading: t('Company information'),
         paras: [
           company?.legalName
-            ? `This website is operated by ${company.legalName}. The details below identify the business behind it and how to reach us.`
-            : 'The details below identify the business operating this website.',
+            ? t('This website is operated by {name}. The details below identify the business behind it and how to reach us.', { name: company.legalName })
+            : t('The details below identify the business operating this website.'),
         ],
       },
     ],

@@ -1,5 +1,6 @@
 import { db } from '../utils/supabase'
 import { sendEnquiryReceipt } from '../utils/enquiryReceipt'
+import { parseLeadAttachment, uploadLeadFile, type LeadAttachmentInput } from '../utils/leadFile'
 
 interface Body {
   name?: string
@@ -9,6 +10,7 @@ interface Body {
   product?: string
   message?: string
   leadType?: 'home_demo' | 'contact_page' | 'product_quote'
+  attachment?: LeadAttachmentInput
 }
 
 export default defineEventHandler(async (event) => {
@@ -28,10 +30,27 @@ export default defineEventHandler(async (event) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw createError({ statusCode: 400, statusMessage: 'Please enter a valid email address.' })
   if (!['home_demo', 'contact_page', 'product_quote'].includes(leadType)) throw createError({ statusCode: 400, statusMessage: 'Invalid enquiry type.' })
 
+  // Optional Excel / CSV list attached from the product quote form. The lead
+  // must be saved even if storage is unavailable, so a failed upload only
+  // adds a note to the message.
+  const attachment = parseLeadAttachment(body?.attachment)
+  let note = ''
+  if (attachment) {
+    const sizeKb = Math.max(1, Math.round(attachment.bytes.length / 1024))
+    try {
+      const link = await uploadLeadFile(event, attachment)
+      note = `\n\nAttachment: ${attachment.name} (${sizeKb} KB)\n${link}\n(link valid for 30 days)`
+    } catch (cause) {
+      console.error('[contact] attachment upload failed:', cause)
+      note = `\n\nAttachment: ${attachment.name} (${sizeKb} KB) — upload failed. Ask the buyer to email the file.`
+    }
+  }
+  const fullMessage = `${message}${note}`.slice(0, 12000)
+
   // Persist first. A receipt-provider failure must never result in a lost lead.
   await db(event, 'leads', {
     method: 'POST',
-    body: { name, email, phone: phone || null, company: company || null, product: product || null, message, lead_type: leadType, source_url: getRequestURL(event).origin },
+    body: { name, email, phone: phone || null, company: company || null, product: product || null, message: fullMessage, lead_type: leadType, source_url: getRequestURL(event).origin },
     prefer: 'return=minimal',
   })
 
@@ -40,7 +59,7 @@ export default defineEventHandler(async (event) => {
     name,
     email,
     product,
-    message,
+    message: fullMessage,
     siteUrl: String(config.public.siteUrl || ''),
     salesEmail: String(config.public.email || ''),
     whatsapp: String(config.public.whatsapp || ''),

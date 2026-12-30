@@ -1,26 +1,26 @@
 <script setup lang="ts">
-import type { CatalogCategory, ShopProduct } from '#shared/types'
+import type { CatalogCategory } from '#shared/types'
 
 const config = useRuntimeConfig()
 const router = useRouter()
 const { t, lp } = useI18n()
 const search = ref('')
 
-const { data: catalog } = await useFetch<{
-  source: string
-  products: ShopProduct[]
-}>('/api/products', { key: 'home-products' })
-
 const { data: categoryData } = await useFetch<{ categories: CatalogCategory[] }>(
   '/api/categories',
   { key: 'home-categories' },
 )
 
-const products = computed(() => catalog.value?.products ?? [])
 const categories = computed(() => categoryData.value?.categories ?? [])
-const featured = computed(() =>
-  products.value.filter((product) => product.tags.includes('Best Seller')).slice(0, 4),
-)
+
+// Headline numbers shown in the dark band below the categories. Keep these
+// in step with the facts on /about.
+const stats = [
+  { icon: 'global', value: '80+', label: 'Countries served' },
+  { icon: 'experiment', value: '25+', label: 'Years experience' },
+  { icon: 'shield', value: '10+', label: 'Patents' },
+  { icon: 'users', value: '50+', label: 'Team members' },
+]
 
 function findParts() {
   const query = search.value.trim()
@@ -115,30 +115,25 @@ useSeoMeta({
       </div>
     </section>
 
-    <section class="home-section home-featured">
-      <div class="home-container">
-        <div class="home-section__head">
-          <div>
-            <p class="home-kicker home-kicker--dark"><span></span>{{ t('VAKTRA catalogue') }}</p>
-            <h2>{{ t('Featured products') }}</h2>
-          </div>
-          <NuxtLink :to="lp('/products')" class="home-text-link">{{ t('Browse catalogue') }} <AppIcon name="arrow-right" :size="15" /></NuxtLink>
-        </div>
-        <div v-if="featured.length" class="p-grid home-product-grid">
-          <ProductCard v-for="product in featured" :key="product.id" :product="product" />
-        </div>
-        <div v-else class="home-empty">
-          <p>{{ t('Our specialist catalogue is being prepared. Contact our team for availability, MOQ and OE reference support.') }}</p>
-          <NuxtLink :to="lp('/products')" class="home-text-link">{{ t('Browse all parts') }} <AppIcon name="arrow-right" :size="15" /></NuxtLink>
+    <section class="home-stats" aria-label="VAKTRA in numbers">
+      <div class="home-container home-stats__grid">
+        <div v-for="stat in stats" :key="stat.label" class="home-stat">
+          <AppIcon :name="stat.icon" :size="34" :stroke-width="1.6" />
+          <strong>{{ stat.value }}</strong>
+          <span>{{ t(stat.label) }}</span>
         </div>
       </div>
     </section>
 
     <section class="home-callout">
       <div class="home-callout__image">
+        <!-- Own product line-up (same photo as the hero, cropped to the sensors
+             with object-position). Replaces the old Unsplash workshop shot. -->
         <img
-          src="https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1400&q=85"
-          :alt="t('A well-equipped auto workshop')"
+          src="/og/hero-sensors.webp"
+          :alt="t('Automotive sensors and switches from the VAKTRA range')"
+          width="1600"
+          height="1000"
           loading="lazy"
         >
       </div>
@@ -242,12 +237,23 @@ useSeoMeta({
 .home-category__label { bottom: 19px; left: 18px; font-size: 18px; font-weight: 800; letter-spacing: -.02em; text-transform: uppercase; }
 .home-category__arrow { right: 16px; bottom: 17px; display: grid; width: 31px; height: 31px; place-items: center; border: 1px solid rgba(255,255,255,.55); border-radius: 50%; transition: background .2s, border .2s; }
 .home-category:hover .home-category__arrow { border-color: var(--home-accent); background: var(--home-accent); }
-.home-featured { background: #fff; }
-.home-product-grid { margin-top: 8px; }
-.home-empty { display: flex; justify-content: space-between; padding: 35px; border: 1px solid #dce2e5; border-radius: 3px; }
+.home-stats { background: #0f1519; color: #fff; }
+.home-stats__grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+.home-stat {
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+  padding: clamp(38px, 5vw, 62px) 18px; border-right: 1px solid rgba(255,255,255,.1);
+  text-align: center;
+}
+.home-stat:last-child { border-right: 0; }
+.home-stat svg { color: #38bdf8; }
+.home-stat strong {
+  font-family: var(--v-font-display); font-size: clamp(2.6rem, 4.6vw, 3.9rem);
+  font-weight: 800; line-height: 1; letter-spacing: -.02em;
+}
+.home-stat span { color: rgba(255,255,255,.6); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .home-callout { display: grid; min-height: 480px; grid-template-columns: 1fr 1fr; background: #151d23; color: #fff; }
-.home-callout__image { min-height: 380px; }
-.home-callout__image img { width: 100%; height: 100%; object-fit: cover; }
+.home-callout__image { min-height: 380px; background: #000; }
+.home-callout__image img { width: 100%; height: 100%; object-fit: cover; object-position: right center; }
 .home-callout__copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: clamp(38px, 7vw, 96px); }
 .home-callout h2 { margin-top: 19px; font-size: clamp(3rem, 5.2vw, 5.7rem); line-height: .88; letter-spacing: -.05em; text-transform: uppercase; }
 .home-callout__copy > p:not(.home-kicker) { max-width: 420px; margin-top: 19px; color: rgba(255,255,255,.67); font-size: 14px; }
@@ -283,6 +289,11 @@ useSeoMeta({
   .home-category__label { right: 42px; bottom: 14px; left: 13px; font-size: 14px; }
   .home-category__number { top: 12px; left: 13px; }
   .home-category__arrow { right: 10px; bottom: 10px; width: 27px; height: 27px; }
+  .home-stats__grid { grid-template-columns: repeat(2, 1fr); }
+  .home-stat { padding: 30px 12px; border-bottom: 1px solid rgba(255,255,255,.1); }
+  .home-stat:nth-child(2n) { border-right: 0; }
+  .home-stat:nth-last-child(-n+2) { border-bottom: 0; }
+  .home-stat strong { font-size: 2.4rem; }
   .home-callout { grid-template-columns: 1fr; }
   .home-callout__image { min-height: 250px; max-height: 300px; }
   .home-callout__copy { padding: 42px 24px 48px; }

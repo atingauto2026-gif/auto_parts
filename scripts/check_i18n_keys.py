@@ -5,6 +5,10 @@ import re, os, glob
 root = os.path.join(os.path.dirname(__file__), "..")
 msg_path = os.path.join(root, "app", "i18n", "messages.ts")
 msg = open(msg_path, encoding="utf-8").read()
+for extra_name in ("messages-extra-de-fr.ts", "messages-extra-it-es.ts"):
+    extra_path = os.path.join(root, "app", "i18n", extra_name)
+    if os.path.exists(extra_path):
+        msg += open(extra_path, encoding="utf-8").read()
 
 # dictionary keys are the double-quoted lines inside the language blocks
 dict_keys = set(re.findall(r'^    "((?:[^"\\]|\\.)*)":', msg, re.M))

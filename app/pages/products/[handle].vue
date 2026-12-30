@@ -38,6 +38,16 @@ const faq = computed(() => landing.value.faq ?? [])
 const notes = computed(() => landing.value.notes ?? [])
 const specs = computed(() => landing.value.specs)
 
+// The stored overview heading is "<code> <English name>" (e.g. "HDDCF0001 Solenoid
+// Valve"). Swap the name for its translation so the heading matches the page
+// language without duplicating 50 per-product entries in the dictionary.
+const overviewHeading = computed(() => {
+  const heading = overview.value?.heading ?? ''
+  const name = landing.value.name
+  if (!heading) return ''
+  return name && heading.includes(name) ? heading.replace(name, t(name)) : t(heading)
+})
+
 /* --------- AI-friendly direct answer (built from real product data) ---------
  * AI answer engines cite text that states the facts up front. This block turns
  * the product record into plain, self-contained sentences: what the part is,
@@ -199,7 +209,7 @@ const metaDescription = computed(() => {
   return text.length > 158 ? `${text.slice(0, 155).trimEnd()}…` : text
 })
 
-const pageTitle = computed(() => `${landing.value.code} ${landing.value.name}`)
+const pageTitle = computed(() => `${landing.value.code} ${t(landing.value.name)}`)
 
 useSeoMeta({
   title: () => pageTitle.value,
@@ -317,7 +327,7 @@ useHead({
           <p class="dl-hero__eyebrow">{{ t(landing.categoryLabel) }}</p>
 
           <h1>
-            <span class="dl-hero__model">{{ landing.code }}</span> <span>{{ landing.name }}</span>
+            <span class="dl-hero__model">{{ landing.code }}</span> <span>{{ t(landing.name) }}</span>
           </h1>
 
           <p class="dl-hero__summary">{{ t(landing.lead) }}</p>
@@ -353,7 +363,7 @@ useHead({
         <div v-if="overview" class="dl-split">
           <div class="dl-split__copy" data-reveal>
             <p class="dl-eyebrow">{{ t('Overview') }}</p>
-            <h2>{{ overview.heading }}</h2>
+            <h2>{{ overviewHeading }}</h2>
             <p v-for="line in overview.paragraphs" :key="line" class="dl-lede">{{ t(line) }}</p>
           </div>
 
@@ -576,10 +586,10 @@ useHead({
             <table class="dl-spec-table">
               <tbody>
                 <tr v-for="item in group.items" :key="item.label">
-                  <th scope="row">{{ item.label }}</th>
+                  <th scope="row">{{ t(item.label) }}</th>
                   <td>
                     <NuxtLink v-if="isOeSpecItem(group, item)" :to="oeHref(item.value)" class="dl-spec-oe">{{ item.value }}</NuxtLink>
-                    <template v-else>{{ item.value }}</template>
+                    <template v-else>{{ t(item.value) }}</template>
                   </td>
                 </tr>
               </tbody>
@@ -617,14 +627,18 @@ useHead({
           <p class="dl-eyebrow">{{ t('Request a quote') }}</p>
           <h2>{{ t('Request a quote for') }} {{ landing.code }}</h2>
           <p class="dl-quote__lead">
-            {{ t("Send us your vehicle make, model, year and the part you're considering. We'll help you check the details before you buy.") }}
+            {{ t('Send your quantity and target market. We reply with unit price, MOQ, lead time and packing — usually within one business day.') }}
           </p>
 
           <ul class="dl-quote__points">
-            <li>{{ t('Share your make, model and year') }}</li>
-            <li>{{ t('Ask about product fitment and installation') }}</li>
-            <li>{{ t('Get help finding the right category') }}</li>
+            <li>{{ t('Unit price, MOQ and lead time') }}</li>
+            <li>{{ t('Cross-check against your OE list') }}</li>
+            <li>{{ t('Packing, labelling and FOB terms') }}</li>
           </ul>
+
+          <p class="dl-quote__lead">
+            {{ t('Have a list? Upload your Excel file with OE numbers and quantities and we will quote line by line.') }}
+          </p>
         </div>
 
         <div data-reveal>
@@ -636,7 +650,7 @@ useHead({
     <!-- 11 · Notes -->
     <section v-if="notes.length" class="dl-notes">
       <div class="dl-inner dl-notes__inner">
-        <p v-for="line in notes" :key="line">{{ line }}</p>
+        <p v-for="line in notes" :key="line">{{ t(line) }}</p>
       </div>
     </section>
 
