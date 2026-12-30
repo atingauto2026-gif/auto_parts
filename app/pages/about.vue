@@ -11,11 +11,19 @@ const hasCompanyFacts = computed(() =>
 
 const ogImage = `${config.public.siteUrl}/og/og-cover.jpg`
 
+// Keep meta descriptions within ~158 characters in every language.
+const clampDescription = (text: string, max = 158) =>
+  text.length > max ? `${text.slice(0, max - 3).trimEnd()}…` : text
+
+const aboutDescription = computed(() => clampDescription(
+  t('VAKTRA is the export brand of Wenzhou Hongzhen Auto Parts Co., Ltd. — automotive sensors, switches and control components made in our Rui\'an factory since 1999, OE-referenced and fitment-checked.'),
+))
+
 useSeoMeta({
   title: () => t('About us'),
-  description: () => t('VAKTRA is the export brand of Wenzhou Hongzhen Auto Parts Co., Ltd. — automotive sensors, switches and control components made in our Rui\'an factory since 1999, OE-referenced and fitment-checked.'),
+  description: () => aboutDescription.value,
   ogTitle: () => t('About VAKTRA'),
-  ogDescription: () => t('OE-referenced automotive sensors and control components, produced in our own factory since 1999 and verified against OE and application data before listing.'),
+  ogDescription: () => clampDescription(t('OE-referenced automotive sensors and control components, produced in our own factory since 1999 and verified against OE and application data before listing.')),
   ogType: 'website',
   ogImage,
 })

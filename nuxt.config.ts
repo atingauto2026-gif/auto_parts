@@ -84,7 +84,7 @@ export default defineNuxtConfig({
   '/es/oe/**': { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400' } },
   '/sitemap.xml': { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400' } },
   '/api/**': { headers: { 'Cache-Control': 'no-store' } },
-  '/admin/**': { headers: { 'Cache-Control': 'no-store' } },
+  '/admin/**': { headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } },
  },
  app:{head:{htmlAttrs:{lang:'en'},titleTemplate:'%s | VAKTRA',meta:[{charset:'utf-8'},{name:'viewport',content:'width=device-width, initial-scale=1'},{name:'theme-color',content:'#f5f4f0'},{property:'og:site_name',content:'VAKTRA'}],link:[{rel:'preconnect',href:'https://fonts.googleapis.com'},{rel:'preconnect',href:'https://fonts.gstatic.com',crossorigin:'anonymous'},{rel:'stylesheet',href:'https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@500;600;700;800&display=swap'}],script:[{innerHTML:`(function(){var r=document.documentElement;r.classList.add('js');try{var s=localStorage.getItem('roadready-theme');var d=s?s==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;if(d){r.setAttribute('data-theme','dark');}}catch(e){}})();`,tagPriority:'critical'}]}},nitro:{compressPublicAssets:true},typescript:{strict:true,typeCheck:false}
 })

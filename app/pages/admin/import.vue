@@ -1,7 +1,7 @@
 <script setup lang="ts">
 type PreviewRow = { factoryNo: string; oem: string; carModel: string; imageCount: number; category: string }
 
-useSeoMeta({ title: 'Product Import' })
+useSeoMeta({ title: 'Product Import', robots: 'noindex, nofollow' })
 
 const csvText = ref('')
 const fileName = ref('')

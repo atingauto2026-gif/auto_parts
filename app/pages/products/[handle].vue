@@ -201,8 +201,8 @@ const absoluteGallery = computed<string[]>(() => {
 })
 
 // Intrinsic size of the white-background product photos (used to prevent CLS).
-const IMG_W = 950
-const IMG_H = 960
+const IMG_W = 900
+const IMG_H = 675
 
 const metaDescription = computed(() => {
   const text = t(landing.value.lead || landing.value.tagline)

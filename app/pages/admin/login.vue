@@ -1,5 +1,5 @@
 <script setup lang="ts">
-useSeoMeta({ title: '管理员登录' })
+useSeoMeta({ title: '管理员登录', robots: 'noindex, nofollow' })
 const username = ref('admin')
 const password = ref('')
 const pending = ref(false)
