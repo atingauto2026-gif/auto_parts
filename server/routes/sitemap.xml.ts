@@ -1,5 +1,7 @@
+import type { H3Event } from 'h3'
 import { db } from '../utils/supabase'
 import { buildOeIndex } from '../utils/oe'
+import { memo } from '../utils/memo'
 
 // Sitemap covers all indexable pages for every language: static pages + legal
 // docs + published products + every OE cross-reference landing page.
@@ -30,7 +32,17 @@ function localizedUrl(base: string, path: string, loc: Locale): string {
   return base + p
 }
 
+// Generating 1,755 <url> entries with hreflang alternates on every crawler hit
+// took seconds and re-queried Supabase each time. The XML is cached for an
+// hour in-process; crawl bursts now cost a string return.
 export default defineEventHandler(async (event) => {
+  const xml = await memo('sitemap:xml', 60 * 60 * 1000, () => buildSitemap(event))
+  setHeader(event, 'content-type', 'application/xml; charset=utf-8')
+  setHeader(event, 'cache-control', 'public, max-age=3600')
+  return xml
+})
+
+async function buildSitemap(event: H3Event): Promise<string> {
   const config = useRuntimeConfig(event) as { public?: Record<string, unknown> }
   const base = String(config.public?.siteUrl ?? 'https://vaktraparts.com').replace(/\/$/, '')
 
@@ -62,14 +74,11 @@ export default defineEventHandler(async (event) => {
     '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;',
   })[char]!)
 
-  // lastmod signals page freshness so crawlers re-visit efficiently.
-  // The catalogue table has no per-row timestamp, so product/OE pages use
-  // today's UTC date (stable within a day thanks to the 1h sitemap cache);
-  // static pages use a fixed deployment date as their last change marker.
-  const today = new Date().toISOString().slice(0, 10)
-  const staticLastmod = '2026-12-18'
-  const lastmodFor = (p: string) =>
-    STATIC_PATHS.includes(p) ? staticLastmod : today
+  // lastmod only needs to be truthful, not fresh every day: crawlers learn to
+  // ignore a lastmod that changes on every fetch. The catalogue has no per-row
+  // timestamp, so one fixed date marks the last content update.
+  const CATALOG_LASTMOD = '2026-12-30'
+  const lastmodFor = (_p: string) => CATALOG_LASTMOD
 
   // For each neutral path emit one <url> per locale, each listing all locales
   // as hreflang alternates (reciprocal annotation) + an x-default pointing to English.
@@ -89,11 +98,9 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  setHeader(event, 'content-type', 'application/xml; charset=utf-8')
-  setHeader(event, 'cache-control', 'public, max-age=3600')
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${lines.join('\n')}
 </urlset>
 `
-})
+}

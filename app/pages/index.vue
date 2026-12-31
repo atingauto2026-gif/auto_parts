@@ -6,9 +6,11 @@ const router = useRouter()
 const { t, lp } = useI18n()
 const search = ref('')
 
+// Same key as SiteHeader's fetch: Nuxt renders the header first, so this
+// reuses that payload instead of requesting /api/categories a second time.
 const { data: categoryData } = await useFetch<{ categories: CatalogCategory[] }>(
   '/api/categories',
-  { key: 'home-categories' },
+  { key: 'catalog-categories' },
 )
 
 const categories = computed(() => categoryData.value?.categories ?? [])

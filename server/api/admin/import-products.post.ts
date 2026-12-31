@@ -1,6 +1,7 @@
 import type { H3Event } from 'h3'
 import { db, dbAsUser, supabaseConfig } from '../../utils/supabase'
 import { authConfig, requireAdmin } from '../../utils/admin-auth'
+import { clearCatalogCache } from '../../utils/catalogService'
 
 function publicSupabaseUrl(event: H3Event) {
   const env = (event.context as any).cloudflare?.env ?? {}
@@ -182,5 +183,6 @@ export default defineEventHandler(async (event) => {
   }
 
   if (rows.length > 100) report.push({ factoryNo: '(remaining rows)', status: 'skipped', message: 'Import limit is 100 products per batch. Upload the remaining rows as another CSV.' })
+  clearCatalogCache()
   return { success: true, total: rows.length, created, updated, imageCount, skipped: report.filter(item => item.status === 'skipped').length, failed: report.filter(item => item.status === 'failed').length, report }
 })

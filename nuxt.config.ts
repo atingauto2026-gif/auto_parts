@@ -62,29 +62,33 @@ export default defineNuxtConfig({
  // stale-while-revalidate lets the edge serve stale HTML while refreshing.
  // API/admin responses are explicitly never cached.
  // ---------------------------------------------------------------------------
- routeRules:{
-  '/': { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400' } },
-  '/products': { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400' } },
-  '/products/**': { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400' } },
-  '/about': { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400' } },
-  '/contact': { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400' } },
-  '/support': { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400' } },
-  '/trade-terms': { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400' } },
-  '/legal/**': { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400' } },
-  '/oe': { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400' } },
-  '/oe/**': { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400' } },
-  // Localised OE pages use prefixed routes and did not match the rules above.
-  '/de/oe': { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400' } },
-  '/de/oe/**': { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400' } },
-  '/fr/oe': { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400' } },
-  '/fr/oe/**': { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400' } },
-  '/it/oe': { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400' } },
-  '/it/oe/**': { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400' } },
-  '/es/oe': { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400' } },
-  '/es/oe/**': { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400' } },
-  '/sitemap.xml': { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400' } },
-  '/api/**': { headers: { 'Cache-Control': 'no-store' } },
-  '/admin/**': { headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } },
- },
+ routeRules:(()=>{
+  // 1) Server-side page cache (Nitro SWR). On the self-hosted node server there
+  // is no CDN in front of Nuxt, so Cache-Control headers alone did nothing:
+  // every request re-rendered SSR and re-queried Supabase (TTFB 1–5 s, /products
+  // up to 18 s). `swr` keeps the rendered HTML in memory and serves it instantly
+  // while refreshing in the background. 30 min TTL; a redeploy starts fresh.
+  // 2) Only public content pages are cached. Cart, admin and API stay no-store,
+  // so a cart cookie or an admin session can never be served to another user.
+  const SWR_SECONDS = 1800
+  const pageHeaders = { 'Cache-Control': 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400' }
+  const PAGE_PATHS = ['', '/products', '/products/**', '/about', '/contact', '/support', '/trade-terms', '/legal/**', '/oe', '/oe/**']
+  const rules: Record<string, { swr?: number; headers?: Record<string, string> }> = {}
+  for (const prefix of ['', '/de', '/fr', '/it', '/es']) {
+    for (const path of PAGE_PATHS) {
+      const key = path === '' ? (prefix || '/') : `${prefix}${path}`
+      rules[key] = { swr: SWR_SECONDS, headers: pageHeaders }
+    }
+  }
+  rules['/sitemap.xml'] = { headers: { 'Cache-Control': 'public, max-age=3600' } }
+  rules['/cart'] = { headers: { 'Cache-Control': 'no-store' } }
+  rules['/de/cart'] = { headers: { 'Cache-Control': 'no-store' } }
+  rules['/fr/cart'] = { headers: { 'Cache-Control': 'no-store' } }
+  rules['/it/cart'] = { headers: { 'Cache-Control': 'no-store' } }
+  rules['/es/cart'] = { headers: { 'Cache-Control': 'no-store' } }
+  rules['/api/**'] = { headers: { 'Cache-Control': 'no-store' } }
+  rules['/admin/**'] = { headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } }
+  return rules
+ })(),
  app:{head:{htmlAttrs:{lang:'en'},titleTemplate:'%s | VAKTRA',meta:[{charset:'utf-8'},{name:'viewport',content:'width=device-width, initial-scale=1'},{name:'theme-color',content:'#f5f4f0'},{property:'og:site_name',content:'VAKTRA'}],link:[{rel:'preconnect',href:'https://fonts.googleapis.com'},{rel:'preconnect',href:'https://fonts.gstatic.com',crossorigin:'anonymous'},{rel:'stylesheet',href:'https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@500;600;700;800&display=swap'}],script:[{innerHTML:`(function(){var r=document.documentElement;r.classList.add('js');try{var s=localStorage.getItem('roadready-theme');var d=s?s==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;if(d){r.setAttribute('data-theme','dark');}}catch(e){}})();`,tagPriority:'critical'}]}},nitro:{compressPublicAssets:true},typescript:{strict:true,typeCheck:false}
 })

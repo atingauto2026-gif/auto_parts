@@ -6,15 +6,12 @@ const router = useRouter()
 const config = useRuntimeConfig()
 const { t, lp } = useI18n()
 
-const { data: catalog } = await useFetch<{ source: string; products: ShopProduct[] }>(
-  '/api/products',
-  { key: 'catalogue-products' },
-)
-
-const { data: categoryData } = await useFetch<{ categories: CatalogCategory[] }>(
-  '/api/categories',
-  { key: 'catalogue-categories' },
-)
+// Fetched in parallel: both calls used to run one after the other on every SSR.
+// The categories key matches SiteHeader's fetch, so Nuxt reuses that payload.
+const [{ data: catalog }, { data: categoryData }] = await Promise.all([
+  useFetch<{ source: string; products: ShopProduct[] }>('/api/products', { key: 'catalogue-products' }),
+  useFetch<{ categories: CatalogCategory[] }>('/api/categories', { key: 'catalog-categories' }),
+])
 
 const products = computed(() => catalog.value?.products ?? [])
 const categories = computed(() => categoryData.value?.categories ?? [])
