@@ -191,16 +191,13 @@ const absoluteHero = computed(() =>
   heroImage.value.startsWith('http') ? heroImage.value : `${config.public.siteUrl}${heroImage.value}`,
 )
 
-// Every product photo as absolute URLs (hero first, de-duplicated) for the
-// Product structured data — gives Google more image-search entry points.
-const absoluteGallery = computed<string[]>(() => {
-  const urls = galleryImages.value.map((src) =>
-    src.startsWith('http') ? src : `${config.public.siteUrl}${src}`,
-  )
-  return Array.from(new Set([absoluteHero.value, ...urls].filter(Boolean)))
-})
-
-// Intrinsic size of the white-background product photos (used to prevent CLS).
+// No Product JSON-LD on this page: the catalogue is quote-only (no public
+// price) and Google requires offers, review or aggregateRating for a valid
+// Product item, so the block was flagged "1 invalid item detected" in Search
+// Console ("Product snippets" / "Merchant listings") without ever producing a
+// rich result. Breadcrumb + FAQ schema remain. If prices are ever published,
+// add a Product block with a complete `offers` (price, priceCurrency,
+// availability) here.
 const IMG_W = 900
 const IMG_H = 675
 
@@ -209,7 +206,14 @@ const metaDescription = computed(() => {
   return text.length > 158 ? `${text.slice(0, 155).trimEnd()}…` : text
 })
 
-const pageTitle = computed(() => `${landing.value.code} ${t(landing.value.name)}`)
+// Title carries the leading OE number: buyers search by OE, and "HDWK0009
+// Thermostatic Switch — replaces 28286103" gives a reason to click that a bare
+// part name does not (GSC CTR was 0.9% at avg position 6).
+const pageTitle = computed(() => {
+  const base = `${landing.value.code} ${t(landing.value.name)}`
+  const oe = oeNumbers.value[0]
+  return oe ? `${base} — ${t('replaces {oe}', { oe })}` : base
+})
 
 useSeoMeta({
   title: () => pageTitle.value,
@@ -223,17 +227,6 @@ useSeoMeta({
   twitterDescription: () => metaDescription.value,
   twitterImage: () => absoluteHero.value,
 })
-
-const productLd = computed(() => ({
-  '@context': 'https://schema.org',
-  '@type': 'Product',
-  name: pageTitle.value,
-  description: quickAnswer.value || metaDescription.value,
-  image: absoluteGallery.value,
-  sku: landing.value.code,
-  category: landing.value.categoryLabel,
-  brand: { '@type': 'Brand', name: 'VAKTRA' },
-}))
 
 const breadcrumbLd = computed(() => ({
   '@context': 'https://schema.org',
@@ -298,7 +291,6 @@ const faqLd = computed(() =>
 
 useHead({
   script: [
-    { type: 'application/ld+json', innerHTML: () => JSON.stringify(productLd.value) },
     { type: 'application/ld+json', innerHTML: () => JSON.stringify(breadcrumbLd.value) },
     ...(faqLd.value
       ? [{ type: 'application/ld+json', innerHTML: () => JSON.stringify(faqLd.value) }]

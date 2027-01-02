@@ -121,24 +121,10 @@ useSeoMeta({
   twitterImage: () => absoluteHero.value,
 })
 
-const productLd = computed(() => ({
-  '@context': 'https://schema.org',
-  '@type': 'Product',
-  name: `${primary.value?.partNumber || oe.value} ${primary.value?.category || ''}`.trim(),
-  description: metaDescription.value,
-  image: [absoluteHero.value],
-  sku: primary.value?.partNumber || oe.value,
-  mpn: oe.value,
-  category: primary.value?.category || primary.value?.productType,
-  brand: { '@type': 'Brand', name: 'VAKTRA' },
-  offers: {
-    '@type': 'Offer',
-    url: `${config.public.siteUrl}/oe/${encodeURIComponent(oe.value)}`,
-    seller: { '@type': 'Organization', name: 'VAKTRA' },
-    description: t('Wholesale price, MOQ, lead time and availability confirmed on quotation.'),
-  },
-}))
-
+// No Product JSON-LD here: our Offer carries no price/priceCurrency (the
+// catalogue is quote-only), which made Google flag this page with both
+// "Product snippets" and "Merchant listings — 1 invalid item detected".
+// FAQ + Breadcrumb schema remain, both valid.
 // One source of truth: these Q&As are rendered as visible text AND emitted as
 // FAQPage structured data, so the rendered page and the schema always agree.
 const faqList = computed(() => [
@@ -192,7 +178,6 @@ const breadcrumbLd = computed(() => ({
 
 useHead({
   script: [
-    { type: 'application/ld+json', innerHTML: () => JSON.stringify(productLd.value) },
     { type: 'application/ld+json', innerHTML: () => JSON.stringify(faqLd.value) },
     { type: 'application/ld+json', innerHTML: () => JSON.stringify(breadcrumbLd.value) },
   ],

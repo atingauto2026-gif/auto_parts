@@ -8,7 +8,8 @@ export default defineNuxtConfig({
  // our OWN factory has been manufacturing since 1999 (NOT a partner factory).
  //
  // Still intentionally EMPTY — do not guess, buyers verify these:
- //   - trade.paymentTerms (MOQ / lead time / Incoterms / warranty / samples are filled, 2026-12-30)
+ //   - (trade.moq / leadTime / incoterms / paymentTerms / warranty / samples are all filled,
+ //      paymentTerms added 2027-01-02 per owner)
  //   - company.registrationNo, company.vatId  (from the business licence)
  //   - siteUrl, storeDomain, email: the custom domain and the domain-based
  //     email address will be supplied later. Until then the site keeps the
@@ -49,7 +50,7 @@ export default defineNuxtConfig({
     moq:'MOQ is one carton per part number.',
     leadTime:'Lead time is about 24 days for items that are not in stock.',
     incoterms:'FOB Ningbo.',
-    paymentTerms:'',
+    paymentTerms:'T/T 30% deposit with order, 70% balance before shipment or against copy of B/L.',
     warranty:'12-month warranty covering manufacturing defects.',
     samples:'Samples are charged, and the sample fee is deducted from your order payment.',
    },
